@@ -214,10 +214,8 @@ async def handle_messages(event: MessageCreated):
         return
 
     # Д. КАК КУПИТЬ / ЗАКАЗАТЬ
-    order_triggers = [
-        "как купить", "как заказать", "где приобрести", "где купить",
-        "как оформить", "хочу купить", "хочу заказать", "заказать трекер", "купить трекер"
-    ]
+    order_triggers = ["как купить", "как заказать", "где приобрести", "где купить",
+        "как оформить", "хочу купить", "хочу заказать", "заказать трекер", "купить трекер"]
     if len(text_lower) < 50 and any(w in text_lower for w in order_triggers):
         await event.message.reply(ORDER_TEXT)
         return
@@ -227,6 +225,7 @@ async def handle_messages(event: MessageCreated):
     if len(text_lower) < 50 and any(w in text_lower for w in adm_triggers):
         await event.message.reply(ADM50_TEXT, parse_mode="markdown")
         return
+      
     # Ж. ПОДРОБНО ПРО BOSTON
     boston_triggers = ["бостон", "boston", "про бостон"]
     if len(text_lower) < 50 and any(w in text_lower for w in boston_triggers):
@@ -240,11 +239,9 @@ async def handle_messages(event: MessageCreated):
         return
 
     # И. ВИДЕОИНСТРУКЦИИ И НАСТРОЙКА
-    video_triggers = [
-        "видео", "инструкция", "инструкции", "обучение", "как включить",
+    video_triggers = ["видео", "инструкция", "инструкции", "обучение", "как включить",
         "симкарт", "сим-карт", "сим карт", "геозон", "идти к трекеру",
-        "найти трекер", "закрепить", "на лошад", "крепить", "настроить"
-    ]
+        "найти трекер", "закрепить", "на лошад", "крепить", "настроить"]
     if len(text_lower) < 60 and any(w in text_lower for w in video_triggers):
         await event.message.reply(VIDEOS_TEXT)
         return
