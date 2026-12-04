@@ -7,6 +7,7 @@ from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 # ================= НАСТРОЙКИ БОТА (МЕНЯТЬ ЗДЕСЬ) =================
 
 TOKEN = os.getenv("BOT_TOKEN")
+BOT_URL = "https://max.ru/se15226857_bot"
 
 # 1. ГЛАВНОЕ МЕНЮ (срабатывает на: меню, помощь, старт, /help)
 MENU_TEXT = """🧭 Помощник чата «Табун под контролем»
@@ -132,6 +133,11 @@ def get_menu_keyboard():
     )
     return builder.as_markup()
 
+def get_dm_redirect_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="💬 Открыть помощника в личке", url=BOT_URL))
+    return builder.as_markup()
+
 bot = Bot(TOKEN)
 
 dp = Dispatcher()
@@ -189,8 +195,8 @@ async def handle_messages(event: MessageCreated):
     text = event.message.body.text or ""
     text_lower = text.strip().lower()
     chat_id = event.message.recipient.chat_id
+    is_private = (str(getattr(event.message.recipient, "chat_type", "")).lower() == "dialog")
     sender_id = event.message.sender.user_id
-    sender_name = get_member_name(event.message.sender)
 
     # А. АНТИСПАМ (администраторов не трогает)
     is_admin = await check_is_admin(chat_id, sender_id)
@@ -238,13 +244,20 @@ async def handle_messages(event: MessageCreated):
         return
 
     # В. ГЛАВНОЕ МЕНЮ
+       # В. ГЛАВНОЕ МЕНЮ
     menu_triggers = ["/start", "/help", "меню", "помощь", "команды", "справка"]
     if text_lower in menu_triggers:
-        await event.message.reply(
-            text="🧭 **Помощник чата «Табун под контролем»**\n\nВыберите нужный раздел ниже:",
-            attachments=[get_menu_keyboard()],
-            format="markdown"
-        )
+        if not is_private:
+            await event.message.reply(
+                text="🧭 Чтобы не засорять общий чат, нажмите кнопку ниже — я открою меню с ценами и инструкциями в личных сообщениях:",
+                attachments=[get_dm_redirect_keyboard()]
+            )
+        else:
+            await event.message.reply(
+                text="🧭 **Помощник чата «Табун под контролем»**\n\nВыберите нужный раздел ниже:",
+                attachments=[get_menu_keyboard()],
+                format="markdown"
+            )
         return
 
     # Г. ЦЕНЫ (проверяем раньше моделей, чтобы "сколько стоит бостон" выдавало цену!)
@@ -292,25 +305,28 @@ async def handle_messages(event: MessageCreated):
             format="markdown"
         )
         return
+
 # ОБРАБОТКА НАЖАТИЙ НА КНОПКИ МЕНЮ
 @dp.message_callback()
 async def handle_menu_callbacks(event: MessageCallback):
     payload = event.callback.payload
     chat_id = event.message.recipient.chat_id
+    user_id = event.callback.user.user_id
+    target = {"user_id": user_id} if not chat_id else {"chat_id": chat_id}
 
     if payload == "menu_price":
-        await bot.send_message(chat_id=chat_id, text=PRICE_TEXT)
+        await bot.send_message(**target, text=PRICE_TEXT)
     elif payload == "menu_order":
-        await bot.send_message(chat_id=chat_id, text=ORDER_TEXT)
+        await bot.send_message(**target, text=ORDER_TEXT)
     elif payload == "menu_trackers":
-        await bot.send_message(chat_id=chat_id, text=TRACKERS_TEXT, format="markdown")
+        await bot.send_message(**target, text=TRACKERS_TEXT, format="markdown")
     elif payload == "menu_adm50":
-        await bot.send_message(chat_id=chat_id, text=ADM50_TEXT, format="markdown")
+        await bot.send_message(**target, text=ADM50_TEXT, format="markdown")
     elif payload == "menu_boston":
-        await bot.send_message(chat_id=chat_id, text=BOSTON_TEXT, format="markdown")
+        await bot.send_message(**target, text=BOSTON_TEXT, format="markdown")
     elif payload == "menu_videos":
         await bot.send_message(
-            chat_id=chat_id,
+            **target,
             text="🎬 **Обучающие видеоинструкции**\n\nВыберите нужный урок ниже:",
             attachments=[get_videos_keyboard()],
             format="markdown"
