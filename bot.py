@@ -107,7 +107,8 @@ async def handle_messages(event: MessageCreated):
         return
 
     # --- БЛОК В: КОМАНДА "СТОИМОСТЬ" ---
-    if text_lower in ["/стоимость", "стоимость", "/price", "цена", "прайс"] or "сколько стоит" in text_lower:
+    triggers = ["стоимость", "цена", "прайс", "сколько стоит", "почем", "почём"]
+    if len(text_lower) < 45 and any(word in text_lower for word in triggers):
         await event.message.reply(PRICE_TEXT)
         return
 
