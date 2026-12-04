@@ -1,7 +1,7 @@
 import os
 import asyncio
 from maxapi import Bot, Dispatcher
-from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback
+from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback, BotStarted
 from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 
 # ================= НАСТРОЙКИ БОТА (МЕНЯТЬ ЗДЕСЬ) =================
@@ -34,7 +34,7 @@ ORDER_TEXT = """🛒 Как купить и оформить заказ:
 
 1. Напишите в личные сообщения администратору чата (укажите модель и количество).
 2. Согласуем удобный способ оплаты и доставки.
-3. Отправляем по всей России (СДЭК / Почта России) или самовывоз."""
+3. Отправляем по всей России (Ozon / WB /СДЭК / Почта России) или самовывоз в Абакане."""
 
 # 4. ОБЩИЙ ОБЗОР ТРЕКЕРОВ (срабатывает на: трекеры, о трекерах, модели, характеристики)
 TRACKERS_TEXT = """📡 Наши GPS-трекеры для контроля табуна:
@@ -56,7 +56,7 @@ TRACKERS_TEXT = """📡 Наши GPS-трекеры для контроля та
 # 5. ПОДРОБНОЕ ОПИСАНИЕ ADM50 (срабатывает на: адм50, адм 50, adm50, adm 50)
 ADM50_TEXT = """🔋 **GPS/ГЛОНАСС-трекер ADM50 — максимальная надёжность связи**
 
-Пожалуй самый надёжных трекеров для свободного выпаса и табунного содержания:
+Пожалуй самый надёжный трекер для свободного выпаса и табунного содержания:
 
 📶 **Мощный приём и защита от глушения:**
 • Оснащён высокочувствительными встроенными антеннами GSM и ГЛОНАСС/GPS (чипсет MediaTek MT3333).
@@ -197,23 +197,27 @@ async def handle_messages(event: MessageCreated):
     chat_id = event.message.recipient.chat_id
     is_private = (str(getattr(event.message.recipient, "chat_type", "")).lower() == "dialog")
     sender_id = event.message.sender.user_id
+    sender_name = get_member_name(event.message.sender)
 
-    # А. АНТИСПАМ (администраторов не трогает)
-    is_admin = await check_is_admin(chat_id, sender_id)
-    if not is_admin:
-        for bad_word in STOP_WORDS:
-            if bad_word in text_lower:
-                try:
-                    await event.message.delete()
-                    mention = f"[{sender_name}](max://user/{sender_id})"
-                    await bot.send_message(
-                        chat_id=chat_id,
-                        text=f"🚫 {mention}, сторонние ссылки и реклама в этом чате запрещены!",
-                        parse_mode="markdown"
-                    )
-                except Exception as e:
-                    print(f"Не удалось удалить сообщение: {e}")
-                return
+    # А. АНТИСПАМ (работает только в общем чате и не трогает админов)
+    if not is_private:
+        is_admin = await check_is_admin(chat_id, sender_id)
+        if not is_admin:
+            for bad_word in STOP_WORDS:
+                if bad_word in text_lower:
+                    try:
+                        await event.message.delete()
+                        mention = f"[{sender_name}](max://user/{sender_id})"
+                        await bot.send_message(
+                            chat_id=chat_id,
+                            text=f"🚫 {mention}, сторонние ссылки и реклама в этом чате запрещены!",
+                            parse_mode="markdown"
+                        )
+                    except Exception as e:
+                        print(f"Не удалось удалить сообщение: {e}")
+                    return
+    else:
+        is_admin = False
 
     # Б. МАССОВЫЙ ТЕГ @ALL (только админы)
     if text_lower.startswith("@all"):
@@ -244,7 +248,6 @@ async def handle_messages(event: MessageCreated):
         return
 
     # В. ГЛАВНОЕ МЕНЮ
-       # В. ГЛАВНОЕ МЕНЮ
     menu_triggers = ["/start", "/help", "меню", "помощь", "команды", "справка"]
     if text_lower in menu_triggers:
         if not is_private:
@@ -305,6 +308,16 @@ async def handle_messages(event: MessageCreated):
             format="markdown"
         )
         return
+    
+# ПРИВЕТСТВИЕ И МЕНЮ ПРИ ПЕРВОМ ЗАПУСКЕ БОТА В ЛИЧКЕ (КНОПКА "НАЧАТЬ")
+@dp.bot_started()
+async def handle_bot_started(event: BotStarted):
+    await bot.send_message(
+        user_id=event.user.user_id,
+        text="🧭 **Помощник чата «Табун под контролем»**\n\nВыберите нужный раздел ниже:",
+        attachments=[get_menu_keyboard()],
+        format="markdown"
+    )
 
 # ОБРАБОТКА НАЖАТИЙ НА КНОПКИ МЕНЮ
 @dp.message_callback()
