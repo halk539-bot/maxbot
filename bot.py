@@ -3,7 +3,8 @@ from maxapi import Bot, Dispatcher
 from maxapi.types import MessageCreated, UserAdded
 
 # ВСТАВЬТЕ СЮДА ВАШ ТОКЕН ВНУТРЬ КАВЫЧЕК
-TOKEN = "f9LHodD0cOIbXme2Rt4QZk_WfNQfVuBG3mwqZnFsrAYZrAu6qQwmRoNTc-LdiPJJ1iFR2CqM5xuxvbSA9BnR"
+import os
+TOKEN = os.getenv("BOT_TOKEN")
 
 bot = Bot(TOKEN)
 dp = Dispatcher()
