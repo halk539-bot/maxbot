@@ -111,7 +111,7 @@ VIDEOS_TEXT = """🎬 Обучающие видеоинструкции:
 👉 https://sss4
 
 5️⃣ Как надёжно закрепить трекер на лошади:
-👉 https://sss5
+👉 https://sss5"""
 
 # 8. АНТИСПАМ (слова и ссылки, которые удаляются у обычных участников)
 STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
@@ -121,11 +121,11 @@ STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
 
 def get_videos_keyboard():
     builder = InlineKeyboardBuilder()
-    builder.row(LinkButton(text="🔋 Включение и настройка", url="https://ваша-ссылка-1"))
-    builder.row(LinkButton(text="💳 Установка сим-карты", url="https://ваша-ссылка-2"))
-    builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://ваша-ссылка-3"))
-    builder.row(LinkButton(text="🧭 Как идти к трекеру", url="https://ваша-ссылка-4"))
-    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://ваша-ссылка-5"))
+    builder.row(LinkButton(text="🔋 Включение/выключение", url="https://disk.yandex.ru/i/ybGzk651Yb5Kag"))
+    builder.row(LinkButton(text="💳 Установка сим-карты", url="https://ssss"))
+    builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://ssssss"))
+    builder.row(LinkButton(text="🧭 Как идти к трекеру", url="https://ss))
+    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://s"))
     return builder.as_markup()
 
 bot = Bot(TOKEN)
