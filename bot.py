@@ -106,7 +106,8 @@ STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
 
 def get_videos_keyboard():
     builder = InlineKeyboardBuilder()
-    builder.row(LinkButton(text="🔋 Включение/выключение", url="https://disk.yandex.ru/i/ybGzk651Yb5Kag"))
+    builder.row(LinkButton(text="🔋 Включение/выключение АДМ50", url="https://disk.yandex.ru/i/ybGzk651Yb5Kag"))
+    builder.row(LinkButton(text="🔌 Зарядка АДМ50", url="https://disk.yandex.ru/i/yrW36M0FdLvCZw"))
     builder.row(LinkButton(text="💳 Установка сим-карты", url="https://max.ru"))
     builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://max.ru"))
     builder.row(LinkButton(text="🧭 Как идти к трекеру", url="https://max.ru"))
@@ -280,9 +281,10 @@ async def handle_messages(event: MessageCreated):
     # И. ВИДЕОИНСТРУКЦИИ И НАСТРОЙКА
     video_triggers = [
         "видео", "инструкция", "инструкции", "обучение", "как включить",
-        "симкарт", "сим-карт", "сим карт", "геозон", "идти к трекеру",
-        "найти трекер", "закрепить", "на лошад", "крепить", "настроить"
+        "зарядк", "заряжать", "симкарт", "сим-карт", "сим карт", "геозон",
+        "идти к трекеру", "найти трекер", "закрепить", "на лошад", "крепить", "настроить"
     ]
+
     if len(text_lower) < 60 and any(w in text_lower for w in video_triggers):
         await event.message.reply(
             text="🎬 **Обучающие видеоинструкции**\n\nВыберите нужный урок ниже:",
