@@ -8,7 +8,7 @@ from maxapi.types import MessageCreated, UserAdded
 # Токен берется автоматически из настроек Bothost
 TOKEN = os.getenv("BOT_TOKEN")
 
-# ТЕКСТ ОТВЕТА НА КОМАНДУ "СТОИМОСТЬ"
+# 1. ТЕКСТ ОТВЕТА НА ВОПРОСЫ О ЦЕНЕ ("стоимость", "сколько стоит" и т.д.)
 PRICE_TEXT = """💰 Актуальная стоимость:
 
 • АДМ50 — 15 000 руб.
@@ -16,7 +16,16 @@ PRICE_TEXT = """💰 Актуальная стоимость:
 
 По всем вопросам пишите администратору чата!"""
 
-# СПИСОК ЗАПРЕЩЁННЫХ СЛОВ И ССЫЛОК (АНТИСПАМ)
+# 2. ТЕКСТ ОТВЕТА НА ВОПРОСЫ О ПОКУПКЕ ("как купить", "как заказать", "где приобрести")
+ORDER_TEXT = """🛒 Как купить и оформить заказ:
+
+1. Напишите в личные сообщения администратору чата (укажите модель трекера и количество).
+2. Мы согласуем способ оплаты и доставки.
+3. Отправляем по всей России (СДЭК / Почта России) или самовывоз.
+
+Для консультации пишите напрямую администратору!"""
+
+# 3. СПИСОК ЗАПРЕЩЁННЫХ СЛОВ И ССЫЛОК (АНТИСПАМ)
 STOP_WORDS = [
     "http://", "https://", "t.me/", "max.ru/", "://vk.com",
     "казино", "крипта", "ставки", "легкий заработок", "подработка на дому"
@@ -55,11 +64,11 @@ async def handle_new_user(event: UserAdded):
     user_mention = f"[{user_name}](max://user/{event.user.user_id})"
     welcome_text = (
         f"👋 Добро пожаловать в чат «Табун под контролем», {user_mention}!\n\n"
-        f"Рады видеть! Чтобы узнать цены, напишите слово **стоимость**."
+        f"Рады видеть! Чтобы узнать цены, напишите **стоимость**, а чтобы узнать условия покупки — **как заказать**."
     )
     await bot.send_message(chat_id=event.chat_id, text=welcome_text, parse_mode="markdown")
 
-# 2. ОБРАБОТКА СООБЩЕНИЙ: АНТИСПАМ, @ALL И СТОИМОСТЬ
+# 2. ОБРАБОТКА СООБЩЕНИЙ: АНТИСПАМ, @ALL, СТОИМОСТЬ И ЗАКАЗ
 @dp.message_created()
 async def handle_messages(event: MessageCreated):
     text = event.message.body.text or ""
@@ -106,14 +115,23 @@ async def handle_messages(event: MessageCreated):
                 await event.message.answer(text=header + " ".join(chunk), parse_mode="markdown")
         return
 
-    # --- БЛОК В: КОМАНДА "СТОИМОСТЬ" ---
-    triggers = ["стоимость", "цена", "прайс", "сколько стоит", "почем", "почём"]
-    if len(text_lower) < 45 and any(word in text_lower for word in triggers):
+    # --- БЛОК В: КОМАНДА "СТОИМОСТЬ" (ЗОЛОТАЯ СЕРЕДИНА) ---
+    price_triggers = ["стоимость", "цена", "прайс", "сколько стоит", "почем", "почём"]
+    if len(text_lower) < 45 and any(word in text_lower for word in price_triggers):
         await event.message.reply(PRICE_TEXT)
         return
 
+    # --- БЛОК Г: КАК КУПИТЬ / ЗАКАЗАТЬ ---
+    order_triggers = [
+        "как купить", "как заказать", "где приобрести", "где купить",
+        "как оформить", "хочу купить", "хочу заказать", "заказать трекер", "купить трекер"
+    ]
+    if len(text_lower) < 50 and any(word in text_lower for word in order_triggers):
+        await event.message.reply(ORDER_TEXT)
+        return
+
 async def main():
-    print("Бот запущен! Работают: @all, приветствие, антиспам и команда 'стоимость'.")
+    print("Бот запущен! Работают: @all, приветствие, антиспам, стоимость и заказ.")
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
