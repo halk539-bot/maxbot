@@ -1,7 +1,7 @@
 import os
 import asyncio
 from maxapi import Bot, Dispatcher
-from maxapi.types import MessageCreated, UserAdded, LinkButton
+from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback
 from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 
 # ================= НАСТРОЙКИ БОТА (МЕНЯТЬ ЗДЕСЬ) =================
@@ -113,6 +113,24 @@ def get_videos_keyboard():
     builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://max.ru"))
     return builder.as_markup()
 
+def get_menu_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        CallbackButton(text="💰 Стоимость", payload="menu_price", intent="positive"),
+        CallbackButton(text="🛒 Как купить", payload="menu_order")
+    )
+    builder.row(
+        CallbackButton(text="📡 Сравнение трекеров", payload="menu_trackers")
+    )
+    builder.row(
+        CallbackButton(text="🔋 Про ADM50", payload="menu_adm50"),
+        CallbackButton(text="📍 Про Boston", payload="menu_boston")
+    )
+    builder.row(
+        CallbackButton(text="🎬 Видеоинструкции", payload="menu_videos", intent="positive")
+    )
+    return builder.as_markup()
+
 bot = Bot(TOKEN)
 
 dp = Dispatcher()
@@ -221,7 +239,11 @@ async def handle_messages(event: MessageCreated):
     # В. ГЛАВНОЕ МЕНЮ
     menu_triggers = ["/start", "/help", "меню", "помощь", "команды", "справка"]
     if text_lower in menu_triggers:
-        await event.message.reply(MENU_TEXT, parse_mode="markdown")
+        await event.message.reply(
+            text="🧭 **Помощник чата «Табун под контролем»**\n\nВыберите нужный раздел ниже:",
+            attachments=[get_menu_keyboard()],
+            format="markdown"
+        )
         return
 
     # Г. ЦЕНЫ (проверяем раньше моделей, чтобы "сколько стоит бостон" выдавало цену!)
@@ -268,6 +290,29 @@ async def handle_messages(event: MessageCreated):
             format="markdown"
         )
         return
+# ОБРАБОТКА НАЖАТИЙ НА КНОПКИ МЕНЮ
+@dp.message_callback()
+async def handle_menu_callbacks(event: MessageCallback):
+    payload = event.callback.payload
+    chat_id = event.message.recipient.chat_id
+
+    if payload == "menu_price":
+        await bot.send_message(chat_id=chat_id, text=PRICE_TEXT)
+    elif payload == "menu_order":
+        await bot.send_message(chat_id=chat_id, text=ORDER_TEXT)
+    elif payload == "menu_trackers":
+        await bot.send_message(chat_id=chat_id, text=TRACKERS_TEXT, format="markdown")
+    elif payload == "menu_adm50":
+        await bot.send_message(chat_id=chat_id, text=ADM50_TEXT, format="markdown")
+    elif payload == "menu_boston":
+        await bot.send_message(chat_id=chat_id, text=BOSTON_TEXT, format="markdown")
+    elif payload == "menu_videos":
+        await bot.send_message(
+            chat_id=chat_id,
+            text="🎬 **Обучающие видеоинструкции**\n\nВыберите нужный урок ниже:",
+            attachments=[get_videos_keyboard()],
+            format="markdown"
+        )
 
 async def main():
     print(f"Токен загружен: {bool(TOKEN)}, длина: {len(TOKEN) if TOKEN else 0}", flush=True)
@@ -279,4 +324,5 @@ async def main():
         print(f"Ошибка при работе бота: {type(e).__name__}: {e}", flush=True)
 
 if __name__ == "__main__":
+    
     asyncio.run(main())
