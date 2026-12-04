@@ -247,8 +247,13 @@ async def handle_messages(event: MessageCreated):
         return
 
 async def main():
-    print("Бот запущен! Все разделы (меню, цены, заказ, трекеры, видео, антиспам, @all) активны.")
-    await dp.start_polling(bot)
+    print(f"Токен загружен: {bool(TOKEN)}, длина: {len(TOKEN) if TOKEN else 0}", flush=True)
+    try:
+        print("Запускаю polling...", flush=True)
+        await dp.start_polling(bot)
+        print("Polling завершился сам без ошибки!", flush=True)
+    except Exception as e:
+        print(f"Ошибка при работе бота: {type(e).__name__}: {e}", flush=True)
 
 if __name__ == "__main__":
     asyncio.run(main())
