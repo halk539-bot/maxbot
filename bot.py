@@ -135,10 +135,27 @@ def get_member_name(member) -> str:
     return "Участник"
 
 async def check_is_admin(chat_id: int, user_id: int) -> bool:
-    members_data = await bot.get_chat_members(chat_id=chat_id)
-    for member in members_data.members:
-        if member.user_id == user_id and (member.is_admin or member.is_owner):
-            return True
+    try:
+        members_data = await bot.get_chat_members(chat_id=chat_id, user_ids=[user_id])
+        for member in members_data.members:
+            if member.user_id == user_id and (member.is_admin or member.is_owner):
+                return True
+    except Exception as e:
+        print(f"Ошибка проверки админа: {e}", flush=True)
+
+    try:
+        marker = None
+        while True:
+            members_data = await bot.get_chat_members(chat_id=chat_id, marker=marker)
+            for member in members_data.members:
+                if member.user_id == user_id and (member.is_admin or member.is_owner):
+                    return True
+            marker = getattr(members_data, "marker", None)
+            if not marker:
+                break
+    except Exception as e:
+        print(f"Ошибка перебора участников: {e}", flush=True)
+
     return False
 
 # ПРИВЕТСТВИЕ НОВИЧКОВ
@@ -186,13 +203,21 @@ async def handle_messages(event: MessageCreated):
         if not is_admin:
             await event.message.reply("⛔ Команду @all могут использовать только администраторы чата.")
             return
-            
-        members_data = await bot.get_chat_members(chat_id=chat_id)
+
+        all_members = []
+        marker = None
+        while True:
+            members_data = await bot.get_chat_members(chat_id=chat_id, marker=marker)
+            all_members.extend(members_data.members)
+            marker = getattr(members_data, "marker", None)
+            if not marker:
+                break
+
         mentions = [
             f"[{get_member_name(m)}](max://user/{m.user_id})"
-            for m in members_data.members if not m.is_bot
+            for m in all_members if not m.is_bot
         ]
-        
+
         if mentions:
             chunk_size = 50
             for i in range(0, len(mentions), chunk_size):
