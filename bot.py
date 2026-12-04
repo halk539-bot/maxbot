@@ -96,22 +96,7 @@ BOSTON_TEXT = """📍 **GPS-трекер Boston — максимальная а�
 Чтобы узнать цену, напишите **стоимость**, а для заказа — **как купить**."""
 
 # 7. ОБУЧАЮЩИЕ ВИДЕО (срабатывает на: видео, инструкция, как включить, симкарта, геозоны, на лошади и т.д.)
-VIDEOS_TEXT = """🎬 Обучающие видеоинструкции:
-
-1️⃣ Как включить/выключить трекер:
-👉 https://disk.yandex.ru/i/ybGzk651Yb5Kag
-
-2️⃣ Как правильно поменять сим-карту:
-👉 https://sss2
-
-3️⃣ Как установить геозоны в приложении:
-👉 https://sss3
-
-4️⃣ Как включить маршрут и идти к трекеру:
-👉 https://sss4
-
-5️⃣ Как надёжно закрепить трекер на лошади:
-👉 https://sss5"""
+VIDEOS_TEXT = "Обучающие видеоинструкции"
 
 # 8. АНТИСПАМ (слова и ссылки, которые удаляются у обычных участников)
 STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
@@ -122,10 +107,10 @@ STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
 def get_videos_keyboard():
     builder = InlineKeyboardBuilder()
     builder.row(LinkButton(text="🔋 Включение/выключение", url="https://disk.yandex.ru/i/ybGzk651Yb5Kag"))
-    builder.row(LinkButton(text="💳 Установка сим-карты", url="https://ssss"))
-    builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://ssssss"))
-    builder.row(LinkButton(text="🧭 Как идти к трекеру", url="https://ss))
-    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://s"))
+    builder.row(LinkButton(text="💳 Установка сим-карты", url="https://max.ru"))
+    builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://max.ru"))
+    builder.row(LinkButton(text="🧭 Как идти к трекеру", url="https://max.ru"))
+    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://max.ru"))
     return builder.as_markup()
 
 bot = Bot(TOKEN)
