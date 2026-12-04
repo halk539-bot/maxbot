@@ -227,7 +227,7 @@ async def handle_messages(event: MessageCreated):
     if len(text_lower) < 50 and any(w in text_lower for w in adm_triggers):
         await event.message.reply(ADM50_TEXT, parse_mode="markdown")
         return
-          # Ж. ПОДРОБНО ПРО BOSTON
+    # Ж. ПОДРОБНО ПРО BOSTON
     boston_triggers = ["бостон", "boston", "про бостон"]
     if len(text_lower) < 50 and any(w in text_lower for w in boston_triggers):
         await event.message.reply(BOSTON_TEXT, parse_mode="markdown")
