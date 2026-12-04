@@ -1,7 +1,8 @@
 import os
 import asyncio
 from maxapi import Bot, Dispatcher
-from maxapi.types import MessageCreated, UserAdded
+from maxapi.types import MessageCreated, UserAdded, LinkButton
+from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 
 # ================= НАСТРОЙКИ БОТА (МЕНЯТЬ ЗДЕСЬ) =================
 
@@ -118,7 +119,17 @@ STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
 
 # =================================================================
 
+def get_videos_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="🔋 Включение и настройка", url="https://ваша-ссылка-1"))
+    builder.row(LinkButton(text="💳 Установка сим-карты", url="https://ваша-ссылка-2"))
+    builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://ваша-ссылка-3"))
+    builder.row(LinkButton(text="🧭 Как идти к трекеру", url="https://ваша-ссылка-4"))
+    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://ваша-ссылка-5"))
+    return builder.as_markup()
+
 bot = Bot(TOKEN)
+
 dp = Dispatcher()
 
 def get_member_name(member) -> str:
@@ -260,11 +271,17 @@ async def handle_messages(event: MessageCreated):
         return
 
     # И. ВИДЕОИНСТРУКЦИИ И НАСТРОЙКА
-    video_triggers = ["видео", "инструкция", "инструкции", "обучение", "как включить",
+    video_triggers = [
+        "видео", "инструкция", "инструкции", "обучение", "как включить",
         "симкарт", "сим-карт", "сим карт", "геозон", "идти к трекеру",
-        "найти трекер", "закрепить", "на лошад", "крепить", "настроить"]
+        "найти трекер", "закрепить", "на лошад", "крепить", "настроить"
+    ]
     if len(text_lower) < 60 and any(w in text_lower for w in video_triggers):
-        await event.message.reply(VIDEOS_TEXT)
+        await event.message.reply(
+            text="🎬 **Обучающие видеоинструкции**\n\nВыберите нужный урок ниже:",
+            attachments=[get_videos_keyboard()],
+            format="markdown"
+        )
         return
 
 async def main():
