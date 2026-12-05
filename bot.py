@@ -8,6 +8,7 @@ from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 
 TOKEN = os.getenv("BOT_TOKEN")
 BOT_URL = "https://max.ru/se15226857_bot"
+ADMIN_URL = "https://max.ru/u/f9LHodD0cOIubGG9AMDbVCpd87QHH8HUG7S633uO5xIK38HZzK8_oQP3iGI"
 
 # 1. ГЛАВНОЕ МЕНЮ (срабатывает на: меню, помощь, старт, /help)
 MENU_TEXT = """🧭 Помощник чата «Табун под контролем»
@@ -27,14 +28,14 @@ PRICE_TEXT = """💰 Актуальная стоимость:
 • АДМ50 — 15 000 руб.
 • Boston — 9 000 руб.
 
-По всем вопросам пишите администратору чата!"""
+👇 Нажмите кнопку ниже, чтобы задать вопрос или оформить заказ:"""
 
 # 3. ПОКУПКА И ЗАКАЗ (срабатывает на: как купить, как заказать, где приобрести)
 ORDER_TEXT = """🛒 Как купить и оформить заказ:
 
-1. Напишите в личные сообщения администратору чата (укажите модель и количество).
+1. Нажмите кнопку ниже и напишите мне в личные сообщения (укажите модель и нужное количество).
 2. Согласуем удобный способ оплаты и доставки.
-3. Отправляем по всей России (Ozon / WB /СДЭК / Почта России) или самовывоз в Абакане."""
+3. Отправляем по всей России (Ozon / WB / СДЭК / Почта России) или самовывоз в Абакане."""
 
 # 4. ОБЩИЙ ОБЗОР ТРЕКЕРОВ (срабатывает на: трекеры, о трекерах, модели, характеристики)
 TRACKERS_TEXT = """📡 Наши GPS-трекеры для контроля табуна:
@@ -166,6 +167,11 @@ def get_dm_redirect_keyboard():
     builder.row(LinkButton(text="💬 Открыть помощника в личке", url=BOT_URL))
     return builder.as_markup()
 
+def get_contact_admin_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="✍️ Написать в личку для заказа", url=ADMIN_URL))
+    return builder.as_markup()
+
 bot = Bot(TOKEN)
 
 dp = Dispatcher()
@@ -292,16 +298,16 @@ async def handle_messages(event: MessageCreated):
         return
 
     # Г. ЦЕНЫ (проверяем раньше моделей, чтобы "сколько стоит бостон" выдавало цену!)
-    price_triggers = ["стоимость", "цена", "прайс", "цены", "сколько стоит", "почем", "почём"]
+    price_triggers = ["стоимость", "цена", "прайс", "сколько стоит", "почем", "почём"]
     if len(text_lower) < 45 and any(w in text_lower for w in price_triggers):
-        await event.message.reply(PRICE_TEXT)
+        await event.message.reply(PRICE_TEXT, attachments=[get_contact_admin_keyboard()])
         return
 
     # Д. КАК КУПИТЬ / ЗАКАЗАТЬ
     order_triggers = ["как купить", "как заказать", "где приобрести", "где купить",
         "как оформить", "хочу купить", "хочу заказать", "заказать трекер", "купить трекер"]
     if len(text_lower) < 50 and any(w in text_lower for w in order_triggers):
-        await event.message.reply(ORDER_TEXT)
+        await event.message.reply(ORDER_TEXT, attachments=[get_contact_admin_keyboard()])
         return
 
     # Е. ПОДРОБНО ПРО ADM50
@@ -356,9 +362,9 @@ async def handle_menu_callbacks(event: MessageCallback):
     target = {"user_id": user_id} if not chat_id else {"chat_id": chat_id}
 
     if payload == "menu_price":
-        await bot.send_message(**target, text=PRICE_TEXT)
+        await bot.send_message(**target, text=PRICE_TEXT, attachments=[get_contact_admin_keyboard()])
     elif payload == "menu_order":
-        await bot.send_message(**target, text=ORDER_TEXT)
+        await bot.send_message(**target, text=ORDER_TEXT, attachments=[get_contact_admin_keyboard()])
     elif payload == "menu_trackers":
         await bot.send_message(**target, text=TRACKERS_TEXT, parse_mode="markdown")
     elif payload == "menu_adm50":
