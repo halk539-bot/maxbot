@@ -1,4 +1,5 @@
 import os
+import json
 import asyncio
 from maxapi import Bot, Dispatcher
 from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback, BotStarted, InputMedia
@@ -9,6 +10,8 @@ from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 TOKEN = os.getenv("BOT_TOKEN")
 BOT_URL = "https://max.ru/se15226857_bot"
 ADMIN_URL = "https://max.ru/u/f9LHodD0cOIubGG9AMDbVCpd87QHH8HUG7S633uO5xIK38HZzK8_oQP3iGI"
+ADMIN_ID = 53853553
+STATS_FILE = "stats.json"
 
 # 1. ГЛАВНОЕ МЕНЮ (срабатывает на: меню, помощь, старт, /help)
 MENU_TEXT = """🧭 Помощник чата «Табун под контролем»
@@ -224,6 +227,58 @@ async def check_is_admin(chat_id: int, user_id: int) -> bool:
         print(f"Ошибка перебора участников: {e}", flush=True)
 
     return False
+
+# ================= СТАТИСТИКА БОТА =================
+def record_stat(event_name: str, user_id: int = None):
+    data = {"users": [], "events": {}}
+    if os.path.exists(STATS_FILE):
+        try:
+            with open(STATS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            pass
+    if user_id and user_id not in data["users"]:
+        data["users"].append(user_id)
+    data["events"][event_name] = data["events"].get(event_name, 0) + 1
+    try:
+        with open(STATS_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"Ошибка сохранения статистики: {e}", flush=True)
+
+def build_stat_report() -> str:
+    if not os.path.exists(STATS_FILE):
+        return "📊 Статистика пока пуста — данных ещё нет."
+    try:
+        with open(STATS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return "⚠️ Не удалось прочитать файл статистики."
+
+    ev = data.get("events", {})
+    users_count = len(data.get("users", []))
+    return (
+        f"📊 **Статистика бота «Табун под контролем»**\n\n"
+        f"👥 Уникальных пользователей в боте: **{users_count}**\n"
+        f"🧭 Открыли меню / старт: **{ev.get('menu_open', 0)}**\n\n"
+        f"**Интерес к товарам и покупке:**\n"
+        f"💰 Стоимость: **{ev.get('menu_price', 0)}**\n"
+        f"🛒 Как купить: **{ev.get('menu_order', 0)}**\n"
+        f"📡 Сравнение трекеров: **{ev.get('menu_trackers', 0)}**\n"
+        f"🔋 Про ADM50: **{ev.get('menu_adm50', 0)}**\n"
+        f"📍 Про Boston: **{ev.get('menu_boston', 0)}**\n\n"
+        f"**Видеоинструкции:**\n"
+        f"🎬 Открыли раздел видео: **{ev.get('menu_videos', 0)}**\n"
+        f"📱 Работа с приложением: **{ev.get('vid_model_app', 0)}**\n"
+        f"🔋 Видео АДМ50: **{ev.get('vid_model_adm50', 0)}**\n"
+        f"📍 Видео Boston: **{ev.get('vid_model_boston', 0)}**\n"
+        f"⚪ Видео Шайба: **{ev.get('vid_model_shaiba', 0)}**\n\n"
+        f"**Активность в общем чате:**\n"
+        f"👋 Новых участников зашло: **{ev.get('new_user', 0)}**\n"
+        f"🚫 Удалено спама/ссылок: **{ev.get('spam_deleted', 0)}**"
+    )
+# ==================================================
+
 # Вспомогательная функция: удаляет служебное сообщение через заданное число секунд
 async def delete_later(message_obj, delay: int = 120):
     await asyncio.sleep(delay)
@@ -240,6 +295,7 @@ async def delete_later(message_obj, delay: int = 120):
 async def handle_new_user(event: UserAdded):
     if event.user.is_bot:
         return
+    record_stat("new_user", event.user.user_id)
     
     user_name = get_member_name(event.user)
     user_mention = f"[{user_name}](max://user/{event.user.user_id})"
@@ -267,6 +323,9 @@ async def handle_messages(event: MessageCreated):
             for bad_word in STOP_WORDS:
                 if bad_word in text_lower:
                     try:
+                        await event.message.delete()
+                        record_stat("spam_deleted", sender_id)
+                        mention = f"[{sender_name}](max://user/{sender_id})"
                         sent_warn = await bot.send_message(
                             chat_id=chat_id,
                             text=f"🚫 {mention}, сторонние ссылки и реклама в этом чате запрещены!",
@@ -307,9 +366,15 @@ async def handle_messages(event: MessageCreated):
                 await event.message.answer(text=header + " ".join(chunk), parse_mode="markdown")
         return
 
+    # СЕКРЕТНАЯ СТАТИСТИКА ДЛЯ АДМИНА
+    if is_private and sender_id == ADMIN_ID and text_lower in ["/stat", "статистика", "стата"]:
+        await event.message.reply(build_stat_report(), parse_mode="markdown")
+        return
+    
         # В. ГЛАВНОЕ МЕНЮ
     menu_triggers = ["/start", "/help", "меню", "помощь", "команды", "справка"]
     if text_lower in menu_triggers:
+        record_stat("menu_open", sender_id)
         if not is_private:
             await event.message.reply(
                 text="🧭 Чтобы не засорять общий чат, нажмите кнопку ниже — я открою меню с ценами и инструкциями в личных сообщениях:",
@@ -417,6 +482,7 @@ async def handle_messages(event: MessageCreated):
 # ПРИВЕТСТВИЕ И МЕНЮ ПРИ ПЕРВОМ ЗАПУСКЕ БОТА В ЛИЧКЕ (КНОПКА "НАЧАТЬ")
 @dp.bot_started()
 async def handle_bot_started(event: BotStarted):
+    record_stat("menu_open", event.user.user_id)
     await bot.send_message(
         user_id=event.user.user_id,
         text="🧭 **Помощник чата «Табун под контролем»**\n\nВыберите нужный раздел ниже:",
@@ -430,8 +496,8 @@ async def handle_menu_callbacks(event: MessageCallback):
     payload = event.callback.payload
     chat_id = event.message.recipient.chat_id
     user_id = event.callback.user.user_id
+    record_stat(payload, user_id)
     target = {"user_id": user_id} if not chat_id else {"chat_id": chat_id}
-
     if payload == "back_to_menu":
         await bot.send_message(
             **target,
