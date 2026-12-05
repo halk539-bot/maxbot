@@ -113,6 +113,7 @@ def get_videos_models_keyboard():
     builder.row(CallbackButton(text="🔋 АДМ50", payload="vid_model_adm50"))
     builder.row(CallbackButton(text="📍 Boston", payload="vid_model_boston"))
     builder.row(CallbackButton(text="⚪ Шайба", payload="vid_model_shaiba"))
+    builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
     return builder.as_markup()
 
 # Видеоинструкции: Работа с приложением
@@ -123,6 +124,7 @@ def get_app_videos_keyboard():
     builder.row(LinkButton(text="В работе🗺️ Настройка геозон и уведомлений", url="https://max.ru"))
     builder.row(LinkButton(text="📜 Просмотр истории маршрута", url="https://disk.yandex.ru/i/xt116x1ZeYiftw"))
     builder.row(LinkButton(text="🧭 Как идти к трекеру (поиск)", url="https://disk.yandex.ru/i/B7P0UiA7lPkggQ"))
+    builder.row(CallbackButton(text="⬅️ Назад к видеоинструкциям", payload="menu_videos"))
     return builder.as_markup()
 
 # Видеоинструкции для АДМ50
@@ -131,6 +133,7 @@ def get_adm50_videos_keyboard():
     builder.row(LinkButton(text="🔋 Включение/выключение АДМ50", url="https://disk.yandex.ru/i/ybGzk651Yb5Kag"))
     builder.row(LinkButton(text="🔌 Зарядка АДМ50", url="https://disk.yandex.ru/i/yrW36M0FdLvCZw"))
     builder.row(LinkButton(text="В работе💳 Установка сим-карты", url="https://max.ru"))
+    builder.row(CallbackButton(text="⬅️ Назад к видеоинструкциям", payload="menu_videos"))
     return builder.as_markup()
 
 # Видеоинструкции для Boston
@@ -139,6 +142,7 @@ def get_boston_videos_keyboard():
     builder.row(LinkButton(text="В работе🔋 Включение/выключение Boston", url="https://max.ru"))
     builder.row(LinkButton(text="В работе🔌 Зарядка Boston", url="https://max.ru"))
     builder.row(LinkButton(text="В работе💳 Установка сим-карты", url="https://max.ru"))
+    builder.row(CallbackButton(text="⬅️ Назад к видеоинструкциям", payload="menu_videos"))
     return builder.as_markup()
 
 # Видеоинструкции для Шайбы
@@ -147,6 +151,7 @@ def get_shaiba_videos_keyboard():
     builder.row(LinkButton(text="В работе🔋 Включение/выключение Шайба", url="https://max.ru"))
     builder.row(LinkButton(text="В работе🔌 Зарядка Шайба", url="https://max.ru"))
     builder.row(LinkButton(text="В работе💳 Установка сим-карты", url="https://max.ru"))
+    builder.row(CallbackButton(text="⬅️ Назад к видеоинструкциям", payload="menu_videos"))
     return builder.as_markup()
 
 def get_menu_keyboard():
@@ -175,6 +180,12 @@ def get_dm_redirect_keyboard():
 def get_contact_admin_keyboard():
     builder = InlineKeyboardBuilder()
     builder.row(LinkButton(text="✍️ Написать в личку для заказа", url=ADMIN_URL))
+    builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
+    return builder.as_markup()
+
+def get_back_menu_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
     return builder.as_markup()
 
 bot = Bot(TOKEN)
@@ -367,17 +378,24 @@ async def handle_menu_callbacks(event: MessageCallback):
     user_id = event.callback.user.user_id
     target = {"user_id": user_id} if not chat_id else {"chat_id": chat_id}
 
-    if payload == "menu_price":
+    if payload == "back_to_menu":
+        await bot.send_message(
+            **target,
+            text="🧭 **Помощник чата «Табун под контролем»**\n\nВыберите нужный раздел ниже:",
+            attachments=[get_menu_keyboard()],
+            parse_mode="markdown"
+        )
+    elif payload == "menu_price":
         await bot.send_message(**target, text=PRICE_TEXT, attachments=[get_contact_admin_keyboard()])
     elif payload == "menu_order":
         await bot.send_message(**target, text=ORDER_TEXT, attachments=[get_contact_admin_keyboard()])
     elif payload == "menu_trackers":
-        await bot.send_message(**target, text=TRACKERS_TEXT, parse_mode="markdown")
+        await bot.send_message(**target, text=TRACKERS_TEXT, attachments=[get_back_menu_keyboard()], parse_mode="markdown")
     elif payload == "menu_adm50":
         att = [InputMedia(path="adm50.jpg"), get_contact_admin_keyboard()] if os.path.exists("adm50.jpg") else [get_contact_admin_keyboard()]
         await bot.send_message(**target, text=ADM50_TEXT, attachments=att, parse_mode="markdown")
     elif payload == "menu_boston":
-        await bot.send_message(**target, text=BOSTON_TEXT, parse_mode="markdown")
+        await bot.send_message(**target, text=BOSTON_TEXT, attachments=[get_back_menu_keyboard()], parse_mode="markdown")
     elif payload == "menu_videos":
         await bot.send_message(
             **target,
