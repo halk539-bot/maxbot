@@ -7,7 +7,7 @@ from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 # ================= НАСТРОЙКИ БОТА (МЕНЯТЬ ЗДЕСЬ) =================
 
 TOKEN = os.getenv("BOT_TOKEN")
-BOT_URL = "https://max.ru"
+BOT_URL = "https://max.ru/se15226857_bot"
 
 # 1. ГЛАВНОЕ МЕНЮ (срабатывает на: меню, помощь, старт, /help)
 MENU_TEXT = """🧭 Помощник чата «Табун под контролем»
@@ -105,13 +105,41 @@ STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
 
 # =================================================================
 
-def get_videos_keyboard():
+# Выбор модели для видеоинструкций
+def get_videos_models_keyboard():
     builder = InlineKeyboardBuilder()
-    builder.row(LinkButton(text="🔋 Включение/выключение АДМ50", url="https://yandex.ru"))
+    builder.row(CallbackButton(text="🔋 АДМ50", payload="vid_model_adm50"))
+    builder.row(CallbackButton(text="📍 Boston", payload="vid_model_boston"))
+    builder.row(CallbackButton(text="⚪ Шайба", payload="vid_model_shaiba"))
+    return builder.as_markup()
+
+# Видеоинструкции для АДМ50
+def get_adm50_videos_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="🔋 Включение/выключение АДМ50", url="https://disk.yandex.ru/i/ybGzk651Yb5Kag"))
     builder.row(LinkButton(text="🔌 Зарядка АДМ50", url="https://yandex.ru"))
     builder.row(LinkButton(text="💳 Установка сим-карты", url="https://max.ru"))
     builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://max.ru"))
     builder.row(LinkButton(text="🧭 Как идти к трекеру", url="https://max.ru"))
+    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://max.ru"))
+    return builder.as_markup()
+
+# Видеоинструкции для Boston
+def get_boston_videos_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="🔋 Включение/выключение Boston", url="https://max.ru"))
+    builder.row(LinkButton(text="🔌 Зарядка Boston", url="https://max.ru"))
+    builder.row(LinkButton(text="💳 Установка сим-карты", url="https://max.ru"))
+    builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://max.ru"))
+    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://max.ru"))
+    return builder.as_markup()
+
+# Видеоинструкции для Шайбы
+def get_shaiba_videos_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="🔋 Включение/выключение Шайба", url="https://max.ru"))
+    builder.row(LinkButton(text="🔌 Зарядка Шайба", url="https://max.ru"))
+    builder.row(LinkButton(text="💳 Установка сим-карты", url="https://max.ru"))
     builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://max.ru"))
     return builder.as_markup()
 
@@ -303,8 +331,8 @@ async def handle_messages(event: MessageCreated):
 
     if len(text_lower) < 60 and any(w in text_lower for w in video_triggers):
         await event.message.reply(
-            text="🎬 **Обучающие видеоинструкции**\n\nВыберите нужный урок ниже:",
-            attachments=[get_videos_keyboard()],
+            text="🎬 **Обучающие видеоинструкции**\n\nВыберите модель трекера:",
+            attachments=[get_videos_models_keyboard()],
             format="markdown"
         )
         return
@@ -329,19 +357,32 @@ async def handle_menu_callbacks(event: MessageCallback):
 
     if payload == "menu_price":
         await bot.send_message(**target, text=PRICE_TEXT)
-    elif payload == "menu_order":
-        await bot.send_message(**target, text=ORDER_TEXT)
-    elif payload == "menu_trackers":
-        await bot.send_message(**target, text=TRACKERS_TEXT, format="markdown")
-    elif payload == "menu_adm50":
-        await bot.send_message(**target, text=ADM50_TEXT, format="markdown")
-    elif payload == "menu_boston":
-        await bot.send_message(**target, text=BOSTON_TEXT, format="markdown")
     elif payload == "menu_videos":
         await bot.send_message(
             **target,
-            text="🎬 **Обучающие видеоинструкции**\n\nВыберите нужный урок ниже:",
-            attachments=[get_videos_keyboard()],
+            text="🎬 **Обучающие видеоинструкции**\n\nВыберите модель трекера:",
+            attachments=[get_videos_models_keyboard()],
+            format="markdown"
+        )
+    elif payload == "vid_model_adm50":
+        await bot.send_message(
+            **target,
+            text="🔋 **Видеоинструкции для АДМ50**\n\nВыберите нужный урок ниже:",
+            attachments=[get_adm50_videos_keyboard()],
+            format="markdown"
+        )
+    elif payload == "vid_model_boston":
+        await bot.send_message(
+            **target,
+            text="📍 **Видеоинструкции для Boston**\n\nВыберите нужный урок ниже:",
+            attachments=[get_boston_videos_keyboard()],
+            format="markdown"
+        )
+    elif payload == "vid_model_shaiba":
+        await bot.send_message(
+            **target,
+            text="⚪ **Видеоинструкции для трекера «Шайба»**\n\nВыберите нужный урок ниже:",
+            attachments=[get_shaiba_videos_keyboard()],
             format="markdown"
         )
 
