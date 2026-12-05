@@ -117,7 +117,7 @@ def get_videos_models_keyboard():
 def get_adm50_videos_keyboard():
     builder = InlineKeyboardBuilder()
     builder.row(LinkButton(text="🔋 Включение/выключение АДМ50", url="https://disk.yandex.ru/i/ybGzk651Yb5Kag"))
-    builder.row(LinkButton(text="🔌 Зарядка АДМ50", url="https://yandex.ru"))
+    builder.row(LinkButton(text="🔌 Зарядка АДМ50", url="https://disk.yandex.ru/i/yrW36M0FdLvCZw"))
     builder.row(LinkButton(text="💳 Установка сим-карты", url="https://max.ru"))
     builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://max.ru"))
     builder.row(LinkButton(text="🧭 Как идти к трекеру", url="https://max.ru"))
@@ -292,7 +292,7 @@ async def handle_messages(event: MessageCreated):
         return
 
     # Г. ЦЕНЫ (проверяем раньше моделей, чтобы "сколько стоит бостон" выдавало цену!)
-    price_triggers = ["стоимость", "цена", "прайс", "сколько стоит", "почем", "почём"]
+    price_triggers = ["стоимость", "цена", "прайс", "цены", "сколько стоит", "почем", "почём"]
     if len(text_lower) < 45 and any(w in text_lower for w in price_triggers):
         await event.message.reply(PRICE_TEXT)
         return
@@ -357,33 +357,41 @@ async def handle_menu_callbacks(event: MessageCallback):
 
     if payload == "menu_price":
         await bot.send_message(**target, text=PRICE_TEXT)
+    elif payload == "menu_order":
+        await bot.send_message(**target, text=ORDER_TEXT)
+    elif payload == "menu_trackers":
+        await bot.send_message(**target, text=TRACKERS_TEXT, parse_mode="markdown")
+    elif payload == "menu_adm50":
+        await bot.send_message(**target, text=ADM50_TEXT, parse_mode="markdown")
+    elif payload == "menu_boston":
+        await bot.send_message(**target, text=BOSTON_TEXT, parse_mode="markdown")
     elif payload == "menu_videos":
         await bot.send_message(
             **target,
             text="🎬 **Обучающие видеоинструкции**\n\nВыберите модель трекера:",
             attachments=[get_videos_models_keyboard()],
-            format="markdown"
+            parse_mode="markdown"
         )
     elif payload == "vid_model_adm50":
         await bot.send_message(
             **target,
             text="🔋 **Видеоинструкции для АДМ50**\n\nВыберите нужный урок ниже:",
             attachments=[get_adm50_videos_keyboard()],
-            format="markdown"
+            parse_mode="markdown"
         )
     elif payload == "vid_model_boston":
         await bot.send_message(
             **target,
             text="📍 **Видеоинструкции для Boston**\n\nВыберите нужный урок ниже:",
             attachments=[get_boston_videos_keyboard()],
-            format="markdown"
+            parse_mode="markdown"
         )
     elif payload == "vid_model_shaiba":
         await bot.send_message(
             **target,
             text="⚪ **Видеоинструкции для трекера «Шайба»**\n\nВыберите нужный урок ниже:",
             attachments=[get_shaiba_videos_keyboard()],
-            format="markdown"
+            parse_mode="markdown"
         )
 
 async def main():
