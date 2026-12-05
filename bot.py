@@ -245,6 +245,27 @@ def record_stat(event_name: str, user_id: int = None):
             json.dump(data, f, ensure_ascii=False, indent=2)
     except Exception as e:
         print(f"Ошибка сохранения статистики: {e}", flush=True)
+        
+def record_unknown_question(text: str):
+    clean_text = text.strip()
+    if not clean_text:
+        return
+    data = {"users": [], "events": {}, "questions": []}
+    if os.path.exists(STATS_FILE):
+        try:
+            with open(STATS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            pass
+    if "questions" not in data:
+        data["questions"] = []
+    data["questions"].append(clean_text[:100])
+    data["questions"] = data["questions"][-15:]
+    try:
+        with open(STATS_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"Ошибка сохранения вопроса: {e}", flush=True)
 
 def build_stat_report() -> str:
     if not os.path.exists(STATS_FILE):
@@ -275,7 +296,9 @@ def build_stat_report() -> str:
         f"⚪ Видео Шайба: **{ev.get('vid_model_shaiba', 0)}**\n\n"
         f"**Активность в общем чате:**\n"
         f"👋 Новых участников зашло: **{ev.get('new_user', 0)}**\n"
-        f"🚫 Удалено спама/ссылок: **{ev.get('spam_deleted', 0)}**"
+        f"🚫 Удалено спама/ссылок: **{ev.get('spam_deleted', 0)}**\n\n"
+        f"**Последние вопросы в личке (без ответа):**\n"
+        + ("\n".join(f"• {q}" for q in data.get("questions", [])) if data.get("questions") else "Пока нет")
     )
 # ==================================================
 
@@ -477,6 +500,17 @@ async def handle_messages(event: MessageCreated):
                 attachments=[get_videos_models_keyboard()],
                 parse_mode="markdown"
             )
+        return
+    # К. УМНЫЙ АВТООТВЕТЧИК В ЛИЧКЕ (если ни один триггер не сработал)
+    if is_private and text.strip():
+        record_unknown_question(text)
+        await event.message.reply(
+            text=(
+                "🤖 Я пока умею отвечать только по разделам меню, но ваш вопрос лучше задать напрямую администратору.\n\n"
+                "👇 Нажмите первую кнопку ниже, чтобы написать в личные сообщения (ответим максимально быстро!), или вернитесь в главное меню:"
+            ),
+            attachments=[get_contact_admin_keyboard()]
+        )
         return
 
 # ПРИВЕТСТВИЕ И МЕНЮ ПРИ ПЕРВОМ ЗАПУСКЕ БОТА В ЛИЧКЕ (КНОПКА "НАЧАТЬ")
