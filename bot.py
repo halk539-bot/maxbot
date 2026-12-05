@@ -1,7 +1,7 @@
 import os
 import asyncio
 from maxapi import Bot, Dispatcher
-from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback, BotStarted
+from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback, BotStarted, InputMedia
 from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 
 # ================= НАСТРОЙКИ БОТА (МЕНЯТЬ ЗДЕСЬ) =================
@@ -313,7 +313,8 @@ async def handle_messages(event: MessageCreated):
     # Е. ПОДРОБНО ПРО ADM50
     adm_triggers = ["адм50", "адм 50", "adm50", "adm 50", "про адм"]
     if len(text_lower) < 50 and any(w in text_lower for w in adm_triggers):
-        await event.message.reply(ADM50_TEXT, parse_mode="markdown")
+        att = [InputMedia(path="adm50.jpg"), get_contact_admin_keyboard()] if os.path.exists("adm50.jpg") else [get_contact_admin_keyboard()]
+        await event.message.reply(ADM50_TEXT, attachments=att, parse_mode="markdown")
         return
       
     # Ж. ПОДРОБНО ПРО BOSTON
@@ -368,7 +369,8 @@ async def handle_menu_callbacks(event: MessageCallback):
     elif payload == "menu_trackers":
         await bot.send_message(**target, text=TRACKERS_TEXT, parse_mode="markdown")
     elif payload == "menu_adm50":
-        await bot.send_message(**target, text=ADM50_TEXT, parse_mode="markdown")
+        att = [InputMedia(path="adm50.jpg"), get_contact_admin_keyboard()] if os.path.exists("adm50.jpg") else [get_contact_admin_keyboard()]
+        await bot.send_message(**target, text=ADM50_TEXT, attachments=att, parse_mode="markdown")
     elif payload == "menu_boston":
         await bot.send_message(**target, text=BOSTON_TEXT, parse_mode="markdown")
     elif payload == "menu_videos":
