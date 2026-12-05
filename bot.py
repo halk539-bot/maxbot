@@ -224,6 +224,16 @@ async def check_is_admin(chat_id: int, user_id: int) -> bool:
         print(f"Ошибка перебора участников: {e}", flush=True)
 
     return False
+# Вспомогательная функция: удаляет служебное сообщение через заданное число секунд
+async def delete_later(message_obj, delay: int = 120):
+    await asyncio.sleep(delay)
+    try:
+        if hasattr(message_obj, "delete"):
+            await message_obj.delete()
+        elif getattr(message_obj, "message", None):
+            await message_obj.message.delete()
+    except Exception as e:
+        print(f"Не удалось автоудалить сообщение: {e}", flush=True)
 
 # ПРИВЕТСТВИЕ НОВИЧКОВ
 @dp.user_added()
@@ -237,7 +247,8 @@ async def handle_new_user(event: UserAdded):
         f"👋 Добро пожаловать в чат «Табун под контролем», {user_mention}!\n\n"
         f"Чтобы посмотреть цены, описание трекеров, условия заказа и видеоинструкции, напишите в чат слово **меню**."
     )
-    await bot.send_message(chat_id=event.chat_id, text=welcome_text, parse_mode="markdown")
+    sent = await bot.send_message(chat_id=event.chat_id, text=welcome_text, parse_mode="markdown")
+    asyncio.create_task(delete_later(sent, 180))  # Удалится само через 3 минуты
 
 # ОБРАБОТКА СООБЩЕНИЙ
 @dp.message_created()
@@ -256,13 +267,12 @@ async def handle_messages(event: MessageCreated):
             for bad_word in STOP_WORDS:
                 if bad_word in text_lower:
                     try:
-                        await event.message.delete()
-                        mention = f"[{sender_name}](max://user/{sender_id})"
-                        await bot.send_message(
+                        sent_warn = await bot.send_message(
                             chat_id=chat_id,
                             text=f"🚫 {mention}, сторонние ссылки и реклама в этом чате запрещены!",
                             parse_mode="markdown"
                         )
+                        asyncio.create_task(delete_later(sent_warn, 60))
                     except Exception as e:
                         print(f"Не удалось удалить сообщение: {e}")
                     return
@@ -313,36 +323,74 @@ async def handle_messages(event: MessageCreated):
             )
         return
 
-    # Г. ЦЕНЫ (проверяем раньше моделей, чтобы "сколько стоит бостон" выдавало цену!)
+      # Г. ЦЕНЫ
     price_triggers = ["стоимость", "цена", "прайс", "сколько стоит", "почем", "почём"]
     if len(text_lower) < 45 and any(w in text_lower for w in price_triggers):
-        await event.message.reply(PRICE_TEXT, attachments=[get_contact_admin_keyboard()])
+        if not is_private:
+            sent = await event.message.reply(
+                "💰 Актуальные цены и условия заказа доступны в личных сообщениях с помощником:",
+                attachments=[get_dm_redirect_keyboard()]
+            )
+            asyncio.create_task(delete_later(sent, 120))
+        else:
+            await event.message.reply(PRICE_TEXT, attachments=[get_contact_admin_keyboard()])
         return
 
     # Д. КАК КУПИТЬ / ЗАКАЗАТЬ
     order_triggers = ["как купить", "как заказать", "где приобрести", "где купить",
         "как оформить", "хочу купить", "хочу заказать", "заказать трекер", "купить трекер"]
     if len(text_lower) < 50 and any(w in text_lower for w in order_triggers):
-        await event.message.reply(ORDER_TEXT, attachments=[get_contact_admin_keyboard()])
+        if not is_private:
+            sent = await event.message.reply(
+                "🛒 Оформить заказ и узнать условия доставки можно в личке с помощником:",
+                attachments=[get_dm_redirect_keyboard()]
+            )
+            asyncio.create_task(delete_later(sent, 120))
+        else:
+            await event.message.reply(ORDER_TEXT, attachments=[get_contact_admin_keyboard()])
         return
 
     # Е. ПОДРОБНО ПРО ADM50
     adm_triggers = ["адм50", "адм 50", "adm50", "adm 50", "про адм"]
     if len(text_lower) < 50 and any(w in text_lower for w in adm_triggers):
-        att = [InputMedia(path="adm50.jpg"), get_contact_admin_keyboard()] if os.path.exists("adm50.jpg") else [get_contact_admin_keyboard()]
-        await event.message.reply(ADM50_TEXT, attachments=att, parse_mode="markdown")
+        if not is_private:
+            sent = await event.message.reply(
+                "🔋 Подробное описание и фото трекера **ADM50** смотрите в личке с помощником:",
+                attachments=[get_dm_redirect_keyboard()],
+                parse_mode="markdown"
+            )
+            asyncio.create_task(delete_later(sent, 120))
+        else:
+            att = [InputMedia(path="adm50.jpg"), get_contact_admin_keyboard()] if os.path.exists("adm50.jpg") else [get_contact_admin_keyboard()]
+            await event.message.reply(ADM50_TEXT, attachments=att, parse_mode="markdown")
         return
       
     # Ж. ПОДРОБНО ПРО BOSTON
     boston_triggers = ["бостон", "boston", "про бостон"]
     if len(text_lower) < 50 and any(w in text_lower for w in boston_triggers):
-        await event.message.reply(BOSTON_TEXT, parse_mode="markdown")
+        if not is_private:
+            sent = await event.message.reply(
+                "📍 Подробное описание трекера **Boston** смотрите в личке с помощником:",
+                attachments=[get_dm_redirect_keyboard()],
+                parse_mode="markdown"
+            )
+            asyncio.create_task(delete_later(sent, 120))
+        else:
+            await event.message.reply(BOSTON_TEXT, attachments=[get_back_menu_keyboard()], parse_mode="markdown")
         return
 
     # З. ОБЩИЙ ОБЗОР ТРЕКЕРОВ
     trackers_triggers = ["трекеры", "о трекерах", "модели", "характеристики", "сравнение"]
     if len(text_lower) < 50 and any(w in text_lower for w in trackers_triggers):
-        await event.message.reply(TRACKERS_TEXT, parse_mode="markdown")
+        if not is_private:
+            sent = await event.message.reply(
+                "📡 Сравнение моделей **ADM50 и Boston** доступно в личке с помощником:",
+                attachments=[get_dm_redirect_keyboard()],
+                parse_mode="markdown"
+            )
+            asyncio.create_task(delete_later(sent, 120))
+        else:
+            await event.message.reply(TRACKERS_TEXT, attachments=[get_back_menu_keyboard()], parse_mode="markdown")
         return
 
     # И. ВИДЕОИНСТРУКЦИИ И НАСТРОЙКА
@@ -351,15 +399,21 @@ async def handle_messages(event: MessageCreated):
         "зарядк", "заряжать", "симкарт", "сим-карт", "сим карт", "геозон",
         "идти к трекеру", "найти трекер", "закрепить", "на лошад", "крепить", "настроить"
     ]
-
     if len(text_lower) < 60 and any(w in text_lower for w in video_triggers):
-        await event.message.reply(
-            text="🎬 **Обучающие видеоинструкции**\n\nВыберите модель трекера:",
-            attachments=[get_videos_models_keyboard()],
-            format="markdown"
-        )
+        if not is_private:
+            sent = await event.message.reply(
+                "🎬 Обучающие видеоинструкции доступны в личных сообщениях с помощником:",
+                attachments=[get_dm_redirect_keyboard()]
+            )
+            asyncio.create_task(delete_later(sent, 120))
+        else:
+            await event.message.reply(
+                text="🎬 **Обучающие видеоинструкции**\n\nВыберите раздел или модель трекера:",
+                attachments=[get_videos_models_keyboard()],
+                parse_mode="markdown"
+            )
         return
-    
+
 # ПРИВЕТСТВИЕ И МЕНЮ ПРИ ПЕРВОМ ЗАПУСКЕ БОТА В ЛИЧКЕ (КНОПКА "НАЧАТЬ")
 @dp.bot_started()
 async def handle_bot_started(event: BotStarted):
