@@ -109,9 +109,20 @@ STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
 # Выбор модели для видеоинструкций
 def get_videos_models_keyboard():
     builder = InlineKeyboardBuilder()
+    builder.row(CallbackButton(text="📱 Работа с приложением", payload="vid_model_app"))
     builder.row(CallbackButton(text="🔋 АДМ50", payload="vid_model_adm50"))
     builder.row(CallbackButton(text="📍 Boston", payload="vid_model_boston"))
     builder.row(CallbackButton(text="⚪ Шайба", payload="vid_model_shaiba"))
+    return builder.as_markup()
+
+# Видеоинструкции: Работа с приложением
+def get_app_videos_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="⭐ Преимущества платного тарифа", url="https://max.ru"))
+    builder.row(LinkButton(text="📲 Установка и вход в приложение", url="https://max.ru"))
+    builder.row(LinkButton(text="🗺️ Настройка геозон и уведомлений", url="https://max.ru"))
+    builder.row(LinkButton(text="📜 Просмотр истории маршрута", url="https://max.ru"))
+    builder.row(LinkButton(text="🧭 Как идти к трекеру (поиск)", url="https://max.ru"))
     return builder.as_markup()
 
 # Видеоинструкции для АДМ50
@@ -120,9 +131,6 @@ def get_adm50_videos_keyboard():
     builder.row(LinkButton(text="🔋 Включение/выключение АДМ50", url="https://disk.yandex.ru/i/ybGzk651Yb5Kag"))
     builder.row(LinkButton(text="🔌 Зарядка АДМ50", url="https://disk.yandex.ru/i/yrW36M0FdLvCZw"))
     builder.row(LinkButton(text="💳 Установка сим-карты", url="https://max.ru"))
-    builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://max.ru"))
-    builder.row(LinkButton(text="🧭 Как идти к трекеру", url="https://max.ru"))
-    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://max.ru"))
     return builder.as_markup()
 
 # Видеоинструкции для Boston
@@ -131,8 +139,6 @@ def get_boston_videos_keyboard():
     builder.row(LinkButton(text="🔋 Включение/выключение Boston", url="https://max.ru"))
     builder.row(LinkButton(text="🔌 Зарядка Boston", url="https://max.ru"))
     builder.row(LinkButton(text="💳 Установка сим-карты", url="https://max.ru"))
-    builder.row(LinkButton(text="🗺️ Настройка геозон", url="https://max.ru"))
-    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://max.ru"))
     return builder.as_markup()
 
 # Видеоинструкции для Шайбы
@@ -141,7 +147,6 @@ def get_shaiba_videos_keyboard():
     builder.row(LinkButton(text="🔋 Включение/выключение Шайба", url="https://max.ru"))
     builder.row(LinkButton(text="🔌 Зарядка Шайба", url="https://max.ru"))
     builder.row(LinkButton(text="💳 Установка сим-карты", url="https://max.ru"))
-    builder.row(LinkButton(text="🐎 Крепление на лошади", url="https://max.ru"))
     return builder.as_markup()
 
 def get_menu_keyboard():
@@ -378,6 +383,13 @@ async def handle_menu_callbacks(event: MessageCallback):
             **target,
             text="🎬 **Обучающие видеоинструкции**\n\nВыберите модель трекера:",
             attachments=[get_videos_models_keyboard()],
+            parse_mode="markdown"
+        )
+    elif payload == "vid_model_app":
+        await bot.send_message(
+            **target,
+            text="📱 **Работа с приложением**\n\nВыберите нужный видеоурок ниже:",
+            attachments=[get_app_videos_keyboard()],
             parse_mode="markdown"
         )
     elif payload == "vid_model_adm50":
