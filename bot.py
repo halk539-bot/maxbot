@@ -9,7 +9,7 @@ from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 TOKEN = os.getenv("BOT_TOKEN")
 BOT_URL = "https://max.ru"
 
-# 1. ГЛАВНОЕ МЕНЮ
+# 1. ГЛАВНОЕ МЕНЮ (срабатывает на: меню, помощь, старт, /help)
 MENU_TEXT = """🧭 Помощник чата «Табун под контролем»
 
 Напишите в чат любое из этих слов, и я пришлю информацию:
@@ -21,7 +21,7 @@ MENU_TEXT = """🧭 Помощник чата «Табун под контрол
 📍 **бостон** — подробно про автономный и доступный трекер Boston
 🎬 **инструкция** — видеоуроки (включение, сим-карта, геозоны, поиск, крепление)"""
 
-# 2. ЦЕНЫ
+# 2. ЦЕНЫ (срабатывает на: стоимость, цена, прайс, сколько стоит)
 PRICE_TEXT = """💰 Актуальная стоимость:
 
 • АДМ50 — 15 000 руб.
@@ -29,14 +29,14 @@ PRICE_TEXT = """💰 Актуальная стоимость:
 
 По всем вопросам пишите администратору чата!"""
 
-# 3. ПОКУПКА И ЗАКАЗ
+# 3. ПОКУПКА И ЗАКАЗ (срабатывает на: как купить, как заказать, где приобрести)
 ORDER_TEXT = """🛒 Как купить и оформить заказ:
 
 1. Напишите в личные сообщения администратору чата (укажите модель и количество).
 2. Согласуем удобный способ оплаты и доставки.
-3. Отправляем по всей России (Ozon / WB / СДЭК / Почта России) или самовывоз в Абакане."""
+3. Отправляем по всей России (Ozon / WB /СДЭК / Почта России) или самовывоз в Абакане."""
 
-# 4. ОБЩИЙ ОБЗОР ТРЕКЕРОВ
+# 4. ОБЩИЙ ОБЗОР ТРЕКЕРОВ (срабатывает на: трекеры, о трекерах, модели, характеристики)
 TRACKERS_TEXT = """📡 Наши GPS-трекеры для контроля табуна:
 
 В обоих трекерах период сна (интервал отправки координат) **можно настроить любой — от 15 минут и выше**. Чем больше период сна, тем сильнее экономится заряд аккумулятора.
@@ -53,7 +53,7 @@ TRACKERS_TEXT = """📡 Наши GPS-трекеры для контроля та
 
 Чтобы посмотреть цены, напишите **стоимость**."""
 
-# 5. ПОДРОБНОЕ ОПИСАНИЕ ADM50
+# 5. ПОДРОБНОЕ ОПИСАНИЕ ADM50 (срабатывает на: адм50, адм 50, adm50, adm 50)
 ADM50_TEXT = """🔋 **GPS/ГЛОНАСС-трекер ADM50 — максимальная надёжность связи**
 
 Пожалуй самый надёжный трекер для свободного выпаса и табунного содержания:
@@ -72,7 +72,7 @@ ADM50_TEXT = """🔋 **GPS/ГЛОНАСС-трекер ADM50 — максима�
 
 Чтобы узнать цену, напишите **стоимость**, а для заказа — **как купить**."""
 
-# 6. ПОДРОБНОЕ ОПИСАНИЕ BOSTON
+# 6. ПОДРОБНОЕ ОПИСАНИЕ BOSTON (срабатывает на: бостон, boston, про бостон)
 BOSTON_TEXT = """📍 **GPS-трекер Boston — максимальная автономность и доступная цена**
 
 Более бюджетный и при этом очень экономичный трекер с рекордным временем работы от одного заряда:
@@ -96,14 +96,12 @@ BOSTON_TEXT = """📍 **GPS-трекер Boston — максимальная а�
 
 Чтобы узнать цену, напишите **стоимость**, а для заказа — **как купить**."""
 
-# 7. ОБУЧАЮЩИЕ ВИДЕО
+# 7. ОБУЧАЮЩИЕ ВИДЕО (срабатывает на: видео, инструкция, как включить, симкарта, геозоны, на лошади и т.д.)
 VIDEOS_TEXT = "Обучающие видеоинструкции"
 
-# 8. АНТИСПАМ
-STOP_WORDS = [
-    "http://", "https://", "t.me/", "max.ru/", "https://vk.com",
-    "казино", "крипта", "ставки", "легкий заработок", "подработка на дому"
-]
+# 8. АНТИСПАМ (слова и ссылки, которые удаляются у обычных участников)
+STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
+    "казино", "крипта", "ставки", "легкий заработок", "подработка на дому"]
 
 # =================================================================
 
@@ -140,10 +138,8 @@ def get_dm_redirect_keyboard():
     builder.row(LinkButton(text="💬 Открыть помощника в личке", url=BOT_URL))
     return builder.as_markup()
 
-if not TOKEN:
-    raise ValueError("Ошибка: переменная окружения BOT_TOKEN не задана!")
-
 bot = Bot(TOKEN)
+
 dp = Dispatcher()
 
 def get_member_name(member) -> str:
@@ -191,14 +187,11 @@ async def handle_new_user(event: UserAdded):
         f"👋 Добро пожаловать в чат «Табун под контролем», {user_mention}!\n\n"
         f"Чтобы посмотреть цены, описание трекеров, условия заказа и видеоинструкции, напишите в чат слово **меню**."
     )
-    await bot.send_message(chat_id=event.chat_id, text=welcome_text, format="markdown")
+    await bot.send_message(chat_id=event.chat_id, text=welcome_text, parse_mode="markdown")
 
 # ОБРАБОТКА СООБЩЕНИЙ
 @dp.message_created()
 async def handle_messages(event: MessageCreated):
-    if not event.message or not event.message.body:
-        return
-
     text = event.message.body.text or ""
     text_lower = text.strip().lower()
     chat_id = event.message.recipient.chat_id
@@ -218,10 +211,10 @@ async def handle_messages(event: MessageCreated):
                         await bot.send_message(
                             chat_id=chat_id,
                             text=f"🚫 {mention}, сторонние ссылки и реклама в этом чате запрещены!",
-                            format="markdown"
+                            parse_mode="markdown"
                         )
                     except Exception as e:
-                        print(f"Не удалось удалить сообщение: {e}", flush=True)
+                        print(f"Не удалось удалить сообщение: {e}")
                     return
     else:
         is_admin = False
@@ -251,10 +244,10 @@ async def handle_messages(event: MessageCreated):
             for i in range(0, len(mentions), chunk_size):
                 chunk = mentions[i:i + chunk_size]
                 header = "📢 Внимание всем!\n" if i == 0 else ""
-                await event.message.answer(text=header + " ".join(chunk), format="markdown")
+                await event.message.answer(text=header + " ".join(chunk), parse_mode="markdown")
         return
-    
-    # В. ГЛАВНОЕ МЕНЮ
+
+        # В. ГЛАВНОЕ МЕНЮ
     menu_triggers = ["/start", "/help", "меню", "помощь", "команды", "справка"]
     if text_lower in menu_triggers:
         if not is_private:
@@ -270,17 +263,15 @@ async def handle_messages(event: MessageCreated):
             )
         return
 
-    # Г. ЦЕНЫ
+    # Г. ЦЕНЫ (проверяем раньше моделей, чтобы "сколько стоит бостон" выдавало цену!)
     price_triggers = ["стоимость", "цена", "прайс", "сколько стоит", "почем", "почём"]
     if len(text_lower) < 45 and any(w in text_lower for w in price_triggers):
         await event.message.reply(PRICE_TEXT)
         return
 
     # Д. КАК КУПИТЬ / ЗАКАЗАТЬ
-    order_triggers = [
-        "как купить", "как заказать", "где приобрести", "где купить",
-        "как оформить", "хочу купить", "хочу заказать", "заказать трекер", "купить трекер"
-    ]
+    order_triggers = ["как купить", "как заказать", "где приобрести", "где купить",
+        "как оформить", "хочу купить", "хочу заказать", "заказать трекер", "купить трекер"]
     if len(text_lower) < 50 and any(w in text_lower for w in order_triggers):
         await event.message.reply(ORDER_TEXT)
         return
@@ -288,19 +279,19 @@ async def handle_messages(event: MessageCreated):
     # Е. ПОДРОБНО ПРО ADM50
     adm_triggers = ["адм50", "адм 50", "adm50", "adm 50", "про адм"]
     if len(text_lower) < 50 and any(w in text_lower for w in adm_triggers):
-        await event.message.reply(ADM50_TEXT, format="markdown")
+        await event.message.reply(ADM50_TEXT, parse_mode="markdown")
         return
       
     # Ж. ПОДРОБНО ПРО BOSTON
     boston_triggers = ["бостон", "boston", "про бостон"]
     if len(text_lower) < 50 and any(w in text_lower for w in boston_triggers):
-        await event.message.reply(BOSTON_TEXT, format="markdown")
+        await event.message.reply(BOSTON_TEXT, parse_mode="markdown")
         return
 
     # З. ОБЩИЙ ОБЗОР ТРЕКЕРОВ
     trackers_triggers = ["трекеры", "о трекерах", "модели", "характеристики", "сравнение"]
     if len(text_lower) < 50 and any(w in text_lower for w in trackers_triggers):
-        await event.message.reply(TRACKERS_TEXT, format="markdown")
+        await event.message.reply(TRACKERS_TEXT, parse_mode="markdown")
         return
 
     # И. ВИДЕОИНСТРУКЦИИ И НАСТРОЙКА
@@ -317,8 +308,8 @@ async def handle_messages(event: MessageCreated):
             format="markdown"
         )
         return
-
-# ПРИВЕТСТВИЕ И МЕНЮ ПРИ ПЕРВОМ ЗАПУСКЕ БОТА В ЛИЧКЕ
+    
+# ПРИВЕТСТВИЕ И МЕНЮ ПРИ ПЕРВОМ ЗАПУСКЕ БОТА В ЛИЧКЕ (КНОПКА "НАЧАТЬ")
 @dp.bot_started()
 async def handle_bot_started(event: BotStarted):
     await bot.send_message(
@@ -332,7 +323,7 @@ async def handle_bot_started(event: BotStarted):
 @dp.message_callback()
 async def handle_menu_callbacks(event: MessageCallback):
     payload = event.callback.payload
-    chat_id = event.message.recipient.chat_id if event.message else None
+    chat_id = event.message.recipient.chat_id
     user_id = event.callback.user.user_id
     target = {"user_id": user_id} if not chat_id else {"chat_id": chat_id}
 
@@ -355,7 +346,7 @@ async def handle_menu_callbacks(event: MessageCallback):
         )
 
 async def main():
-    print(f"Токен загружен: {bool(TOKEN)}, длина: {len(TOKEN)}", flush=True)
+    print(f"Токен загружен: {bool(TOKEN)}, длина: {len(TOKEN) if TOKEN else 0}", flush=True)
     try:
         print("Запускаю polling...", flush=True)
         await dp.start_polling(bot)
@@ -364,4 +355,5 @@ async def main():
         print(f"Ошибка при работе бота: {type(e).__name__}: {e}", flush=True)
 
 if __name__ == "__main__":
+    
     asyncio.run(main())
