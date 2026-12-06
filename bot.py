@@ -12,6 +12,7 @@ BOT_URL = "https://max.ru/se15226857_bot"
 ADMIN_URL = "https://max.ru/u/f9LHodD0cOIubGG9AMDbVCpd87QHH8HUG7S633uO5xIK38HZzK8_oQP3iGI"
 ADMIN_ID = 53853553
 STATS_FILE = "stats.json"
+GROUP_CHAT_ID = -71928533829762
 
 # 1. ГЛАВНОЕ МЕНЮ (срабатывает на: меню, помощь, старт, /help)
 MENU_TEXT = """🧭 Помощник чата «Табун под контролем»
@@ -394,7 +395,12 @@ async def handle_messages(event: MessageCreated):
         await event.message.reply(build_stat_report(), parse_mode="markdown")
         return
     
-        # В. ГЛАВНОЕ МЕНЮ
+    # УЗНАТЬ ID ЧАТА (срабатывает на /id от админа в любом чате)
+    if sender_id == ADMIN_ID and text_lower == "/id":
+        await event.message.reply(f"ID этого чата: `{chat_id}`", parse_mode="markdown")
+        return
+    
+    # В. ГЛАВНОЕ МЕНЮ
     menu_triggers = ["/start", "/help", "меню", "помощь", "команды", "справка"]
     if text_lower in menu_triggers:
         record_stat("menu_open", sender_id)
@@ -586,15 +592,56 @@ async def handle_menu_callbacks(event: MessageCallback):
             parse_mode="markdown"
         )
 
+WINTER_STORAGE_TEXT = """❄️ **Важная памятка: как правильно убрать трекер на зимнее хранение**
+
+Если вы снимаете трекер с лошади и убираете его до весны, соблюдайте 3 простых шага, чтобы аккумулятор не вышел из строя за зиму:
+
+1️⃣ **Подзарядите трекер примерно 2 часа.** Полный заряд занимает около 3–3,5 часов, а для зимнего хранения оптимально зарядить батарею на 70–80% — **2 часов на зарядке вполне достаточно**.
+2️⃣ **Отключите кабель зарядки.**
+3️⃣ ⚠️ **ОБЯЗАТЕЛЬНО ВЫКЛЮЧИТЕ ТРЕКЕР ВРУЧНУЮ!**
+
+❗️ **Обратите внимание:** при подключении зарядного устройства **трекер включается автоматически**. Если просто выдернуть провод и убрать прибор в шкаф, он останется включённым, продолжит искать сеть и за зиму полностью разрядит батарею в «глубокий ноль».
+
+🎬 Как правильно включать и выключать прибор, можно посмотреть в разделе **«Видеоинструкции»** в помощнике 👇"""
+
+async def winter_reminder_task():
+    # Дата автоматической остановки рассылки — 15 февраля 2027 года
+    stop_date = datetime(2027, 2, 15, 23, 59)
+    last_sent_day = None
+
+    while True:
+        now = datetime.now()
+        
+        # После 15 февраля 2027 года задача останавливается сама
+        if now > stop_date:
+            print("Сезонная зимняя рассылка завершена по расписанию (15 февраля).", flush=True)
+            break
+
+        # Срабатывает 1 раз в неделю: каждое воскресенье (6) в 12:00
+        if now.weekday() == 6 and now.hour == 12 and last_sent_day != now.date():
+            try:
+                await bot.send_message(
+                    chat_id=GROUP_CHAT_ID,
+                    text=WINTER_STORAGE_TEXT,
+                    attachments=[get_dm_redirect_keyboard()],
+                    parse_mode="markdown"
+                )
+                last_sent_day = now.date()
+                print(f"Зимняя памятка отправлена в чат ({now.date()}).", flush=True)
+            except Exception as e:
+                print(f"Ошибка отправки зимней памятки: {e}", flush=True)
+
+        await asyncio.sleep(300)
+
 async def main():
     print(f"Токен загружен: {bool(TOKEN)}, длина: {len(TOKEN) if TOKEN else 0}", flush=True)
     try:
-        print("Запускаю polling...", flush=True)
+        print("Запускаю polling и планировщик...", flush=True)
+        asyncio.create_task(winter_reminder_task())
         await dp.start_polling(bot)
         print("Polling завершился сам без ошибки!", flush=True)
     except Exception as e:
         print(f"Ошибка при работе бота: {type(e).__name__}: {e}", flush=True)
 
 if __name__ == "__main__":
-    
     asyncio.run(main())
