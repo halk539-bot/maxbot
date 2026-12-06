@@ -1,6 +1,7 @@
 import os
 import json
 import asyncio
+from datetime import datetime
 from maxapi import Bot, Dispatcher
 from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback, BotStarted, InputMedia
 from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
@@ -507,16 +508,27 @@ async def handle_messages(event: MessageCreated):
                 parse_mode="markdown"
             )
         return
-    # К. УМНЫЙ АВТООТВЕТЧИК В ЛИЧКЕ (если ни один триггер не сработал)
+    # К. УМНЫЙ АВТООТВЕТЧИК В ЛИЧКЕ + ПЕРЕСЫЛКА ВОПРОСА АДМИНУ
     if is_private and text.strip():
         record_unknown_question(text)
         await event.message.reply(
             text=(
-                "🤖 Я пока умею отвечать только по разделам меню, но ваш вопрос лучше задать напрямую администратору.\n\n"
-                "👇 Нажмите первую кнопку ниже, чтобы написать в личные сообщения (ответим максимально быстро!), или вернитесь в главное меню:"
+                "🤖 Я передал ваш вопрос администратору — ответим максимально быстро!\n\n"
+                "Также вы можете написать напрямую по кнопке ниже или вернуться в меню:"
             ),
             attachments=[get_contact_admin_keyboard()]
         )
+        # Отправляем уведомление админу
+        if sender_id != ADMIN_ID:
+            try:
+                user_link = f"[{sender_name}](max://user/{sender_id})"
+                await bot.send_message(
+                    user_id=ADMIN_ID,
+                    text=f"📩 **Новый вопрос в боте от {user_link}:**\n\n«{text.strip()}»",
+                    parse_mode="markdown"
+                )
+            except Exception as e:
+                print(f"Не удалось переслать вопрос админу: {e}", flush=True)
         return
 
 # ПРИВЕТСТВИЕ И МЕНЮ ПРИ ПЕРВОМ ЗАПУСКЕ БОТА В ЛИЧКЕ (КНОПКА "НАЧАТЬ")
@@ -604,32 +616,84 @@ WINTER_STORAGE_TEXT = """❄️ **Важная памятка: как прави
 
 🎬 Как правильно включать и выключать прибор, можно посмотреть в разделе **«Видеоинструкции»** в помощнике 👇"""
 
-async def winter_reminder_task():
-    # Дата автоматической остановки рассылки — 15 февраля 2027 года
-    stop_date = datetime(2027, 2, 15, 23, 59)
-    last_sent_day = None
+SIM_REMINDER_TEXT = """📅 **Ежемесячное напоминание: проверьте оплату трекеров!**
+
+Наступило 1-е число месяца — самое время проверить баланс, чтобы табун всегда оставался на связи:
+
+1️⃣ **Оплатите SIM-карты в трекерах** — проверьте баланс номера, чтобы связь не прервалась в нужный момент.
+2️⃣ **Пополните баланс личного кабинета (для тех, кто на платном тарифе)** — стоимость составляет **110 рублей за один трекер**.
+
+Если возникнут вопросы по работе трекера или настройке — загляните в меню помощника 👇"""
+
+async def send_monthly_sim_reminder():
+    # 1. Отправляем в общий чат
+    try:
+        await bot.send_message(
+            chat_id=GROUP_CHAT_ID,
+            text=SIM_REMINDER_TEXT,
+            attachments=[get_dm_redirect_keyboard()],
+            parse_mode="markdown"
+        )
+        print("Напоминание про оплату отправлено в общий чат.", flush=True)
+    except Exception as e:
+        print(f"Ошибка отправки напоминания в общий чат: {e}", flush=True)
+
+    # 2. Отправляем в личку всем, кто запускал бота (из stats.json)
+    if not os.path.exists(STATS_FILE):
+        return
+
+    try:
+        with open(STATS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        users = data.get("users", [])
+    except Exception as e:
+        print(f"Ошибка чтения базы пользователей для рассылки: {e}", flush=True)
+        return
+
+    sent_count = 0
+    for uid in users:
+        try:
+            await bot.send_message(
+                user_id=uid,
+                text=SIM_REMINDER_TEXT,
+                attachments=[get_menu_keyboard()],
+                parse_mode="markdown"
+            )
+            sent_count += 1
+            await asyncio.sleep(0.1)
+        except Exception:
+            pass
+
+    print(f"Напоминание про оплату разослано в личку: {sent_count} пользователям.", flush=True)
+
+async def scheduler_task():
+    stop_winter_date = datetime(2027, 2, 15, 23, 59)
+    last_winter_day = None
+    last_sim_month = None
 
     while True:
         now = datetime.now()
-        
-        # После 15 февраля 2027 года задача останавливается сама
-        if now > stop_date:
-            print("Сезонная зимняя рассылка завершена по расписанию (15 февраля).", flush=True)
-            break
 
-        # Срабатывает 1 раз в неделю: каждое воскресенье (6) в 12:00
-        if now.weekday() == 6 and now.hour == 12 and last_sent_day != now.date():
-            try:
-                await bot.send_message(
-                    chat_id=GROUP_CHAT_ID,
-                    text=WINTER_STORAGE_TEXT,
-                    attachments=[get_dm_redirect_keyboard()],
-                    parse_mode="markdown"
-                )
-                last_sent_day = now.date()
-                print(f"Зимняя памятка отправлена в чат ({now.date()}).", flush=True)
-            except Exception as e:
-                print(f"Ошибка отправки зимней памятки: {e}", flush=True)
+        # А. ЗИМНЕЕ ХРАНЕНИЕ (каждое воскресенье в 12:00 до 15 февраля 2027)
+        if now <= stop_winter_date:
+            if now.weekday() == 6 and now.hour == 12 and last_winter_day != now.date():
+                try:
+                    await bot.send_message(
+                        chat_id=GROUP_CHAT_ID,
+                        text=WINTER_STORAGE_TEXT,
+                        attachments=[get_dm_redirect_keyboard()],
+                        parse_mode="markdown"
+                    )
+                    last_winter_day = now.date()
+                    print(f"Зимняя памятка отправлена в чат ({now.date()}).", flush=True)
+                except Exception as e:
+                    print(f"Ошибка отправки зимней памятки: {e}", flush=True)
+
+        # Б. ОПЛАТА SIM-КАРТЫ И ЛИЧНОГО КАБИНЕТА (1-го числа каждого месяца в 12:00)
+        current_ym = (now.year, now.month)
+        if now.day == 1 and now.hour == 12 and last_sim_month != current_ym:
+            await send_monthly_sim_reminder()
+            last_sim_month = current_ym
 
         await asyncio.sleep(300)
 
@@ -637,7 +701,7 @@ async def main():
     print(f"Токен загружен: {bool(TOKEN)}, длина: {len(TOKEN) if TOKEN else 0}", flush=True)
     try:
         print("Запускаю polling и планировщик...", flush=True)
-        asyncio.create_task(winter_reminder_task())
+        asyncio.create_task(scheduler_task())
         await dp.start_polling(bot)
         print("Polling завершился сам без ошибки!", flush=True)
     except Exception as e:
