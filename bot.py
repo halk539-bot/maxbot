@@ -122,7 +122,7 @@ def get_videos_models_keyboard():
 # Видеоинструкции: Работа с приложением
 def get_app_videos_keyboard():
     builder = InlineKeyboardBuilder()
-    builder.row(LinkButton(text="В работе⭐ Преимущества платного тарифа", url="https://max.ru"))
+    builder.row(LinkButton(text="⭐ Преимущества платного тарифа", url="https://disk.yandex.ru/i/YWpsIFX-6-AwZA"))
     builder.row(LinkButton(text="В работе📲 Установка и вход в приложение", url="https://max.ru"))
     builder.row(LinkButton(text="В работе🗺️ Настройка геозон и уведомлений", url="https://max.ru"))
     builder.row(LinkButton(text="📜 Просмотр истории маршрута", url="https://disk.yandex.ru/i/xt116x1ZeYiftw"))
