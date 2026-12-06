@@ -105,6 +105,69 @@ BOSTON_TEXT = """📍 **GPS-трекер Boston — максимальная а�
 # 7. ОБУЧАЮЩИЕ ВИДЕО (срабатывает на: видео, инструкция, как включить, симкарта, геозоны, на лошади и т.д.)
 VIDEOS_TEXT = "Обучающие видеоинструкции"
 
+# 7.1. ЧАСТЫЕ ВОПРОСЫ (FAQ)
+FAQ_NO_SIGNAL_TEXT = """📡 **Что делать, если трекер не выходит на связь?**
+
+По опыту, **около 95% проблем связаны с SIM-картой** (нет денег, блокировка оператором за неактивность или глушение связи). Прежде чем писать или звонить, пройдите 2 простых шага:
+
+---
+
+**Шаг 1. Проверяем SIM-карту из трекера в телефоне**
+1. Вытащите SIM-карту из трекера и вставьте в обычный телефон.
+2. Попробуйте отправить **SMS** на любой номер.
+
+* ❌ **Если SMS не уходит:** проверьте баланс симки (и баланс личного кабинета в приложении — 110 руб. на платном тарифе). Если деньги есть — позвоните оператору с этой симки и попросите **снять блокировку** (занимает от 5 минут до суток).
+* ✅ **Если SMS дошло:** отключите на телефоне Wi-Fi и откройте любой сайт, чтобы проверить **мобильный интернет**. После этого вставьте симку обратно в трекер и включите его **на улице под открытым небом** (в доме спутники не ловятся!).
+
+---
+
+**Шаг 2. Проверка с другой рабочей SIM-картой**
+Если после Шага 1 трекер всё равно не появился на карте:
+1. Возьмите **заведомо рабочую SIM-карту из своего телефона** (которой вы постоянно пользуетесь и где точно есть интернет).
+2. Вставьте её в трекер и включите прибор **на улице под открытым небом**.
+
+---
+
+💡 **Не помогло даже с рабочей SIM-картой из телефона?**
+Нажимайте кнопку ниже и пишите мне в личку.
+
+❗️ **ВАЖНО:** в первом же сообщении сразу укажите:
+1️⃣ **Номер SIM-карты**, которая стоит в трекере;
+2️⃣ **Ваш логин** от приложения (личного кабинета).
+
+Это сэкономит время — я сразу проверю трекер по системе и помогу решить проблему 👇"""
+
+FAQ_SIM_CHOICE_TEXT = """💳 **Какую SIM-карту и тариф выбрать для трекера?**
+
+1️⃣ **Оператор связи:** берите того оператора (МТС, МегаФон, Т2, Билайн), который **увереннее всего ловит именно на ваших пастбищах**, а не в городе.
+2️⃣ **Интернет и SMS:** подойдёт самый простой тариф «для умных устройств» или без абонентской платы. Для работы трекера **достаточно 100 МБ интернета в месяц**, а также нужно **примерно 30–40 SMS** — они пригодятся для дистанционной настройки прибора при необходимости.
+3️⃣ **Подготовка перед установкой:** вставьте симку в телефон, убедитесь, что отключён запрос PIN-кода и все платные подписки, и отправьте одно SMS или сделайте короткий звонок для активации.
+4️⃣ **Оплата приложения:** если вы пользуетесь платным тарифом в приложении, не забывайте поддерживать баланс личного кабинета (**110 руб. в месяц за 1 трекер**)."""
+
+FAQ_BATTERY_TEXT = """🔋 **Зарядка, автономность и зимнее хранение**
+
+🔌 **Каким зарядным устройством пользоваться:**
+❗️ **Очень рекомендую заряжать трекеры только комплектным зарядным устройством!** Оно низкотоковое и бережно заряжает аккумулятор. Не используйте мощные «быстрые» блоки питания от современных смартфонов и автомобильные зарядки.
+
+⏱ **Время зарядки до полного:**
+• **ADM50** (от комплектного зарядника) — заряжается **около 3–3,5 часов**.
+• **Boston** (аккумулятор повышенной ёмкости 5300 мА·ч) — заряжается дольше, **примерно 4–5 часов**.
+
+❄️ **Правила подготовки к зимнему хранению:**
+1️⃣ **Не заряжайте до 100% перед долгим хранением:** для сохранения ресурса батареи оптимально зарядить её на 70–80% — для **ADM50** достаточно **2 часов** на зарядке, для **Boston** — **около 3 часов**.
+2️⃣ **Вытащите шнур зарядки из трекера.**
+3️⃣ ⚠️ **ОБЯЗАТЕЛЬНО ВЫКЛЮЧИТЕ ТРЕКЕР ВРУЧНУЮ!** При подключении зарядки **трекер включается автоматически**. Если просто выдернуть кабель и убрать прибор на полку, он останется включённым и за зиму разрядит батарею в «глубокий ноль».
+
+💡 **Рекомендация на зиму:**
+Чтобы прибор работал ещё дольше от одного заряда, можно перевести его в более экономный режим — например, настроить выход на связь **раз в 2 часа**."""
+
+FAQ_MOUNT_TEXT = """🐎 **Как правильно закрепить трекер на лошади?**
+
+1️⃣ **Расположение:** крепите трекер **сверху на гриве или сбоку на шее**. Желательно, чтобы прибор не сползал вниз под шею — так спутники ловятся лучше и экономнее расходуется заряд батареи.
+2️⃣ **Ремень и защитный карман:** для крепления используется прочный ремень и защитный карман из пожарного рукава — **они уже идут в комплекте с каждым трекером**.
+3️⃣ **Запасные комплекты:** если со временем ремень или карман порвались, износились или потерялись, их всегда можно докупить у меня отдельно (напишите в личку).
+4️⃣ **Затяжка ремня:** затягивайте так, чтобы между ремнём и шеей проходило 2–3 пальца — он не должен душить лошадь, но и не должен свободно проворачиваться."""
+
 # 8. АНТИСПАМ (слова и ссылки, которые удаляются у обычных участников)
 STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
     "казино", "крипта", "ставки", "легкий заработок", "подработка на дому"]
@@ -162,7 +225,10 @@ def get_shaiba_videos_keyboard():
 def get_menu_keyboard():
     builder = InlineKeyboardBuilder()
     builder.row(
-        CallbackButton(text="💰 Стоимость", payload="menu_price", intent="positive"),
+        CallbackButton(text="❓ Частые вопросы (сначала сюда!)", payload="menu_faq", intent="positive")
+    )
+    builder.row(
+        CallbackButton(text="💰 Стоимость", payload="menu_price"),
         CallbackButton(text="🛒 Как купить", payload="menu_order")
     )
     builder.row(
@@ -175,6 +241,28 @@ def get_menu_keyboard():
     builder.row(
         CallbackButton(text="🎬 Видеоинструкции", payload="menu_videos", intent="positive")
     )
+    return builder.as_markup()
+
+def get_faq_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(CallbackButton(text="📡 Трекер не работает / нет связи", payload="faq_no_signal"))
+    builder.row(CallbackButton(text="💳 Какую SIM-карту и тариф выбрать", payload="faq_sim_choice"))
+    builder.row(CallbackButton(text="🔋 Зарядка и зимнее хранение", payload="faq_battery"))
+    builder.row(CallbackButton(text="🐎 Как закрепить на лошади", payload="faq_mount"))
+    builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
+    return builder.as_markup()
+
+def get_faq_back_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(CallbackButton(text="❓ К другим частым вопросам", payload="menu_faq"))
+    builder.row(CallbackButton(text="⬅️ В главное меню", payload="back_to_menu"))
+    return builder.as_markup()
+
+def get_faq_help_or_admin_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="✍️ Не помогло — написать администратору", url=ADMIN_URL))
+    builder.row(CallbackButton(text="❓ К другим частым вопросам", payload="menu_faq"))
+    builder.row(CallbackButton(text="⬅️ В главное меню", payload="back_to_menu"))
     return builder.as_markup()
 
 def get_dm_redirect_keyboard():
@@ -508,6 +596,34 @@ async def handle_messages(event: MessageCreated):
                 parse_mode="markdown"
             )
         return
+    
+    # К0. ПЕРЕХВАТ ЧАСТЫХ ВОПРОСОВ (FAQ) В ЛИЧКЕ
+    if is_private and text.strip():
+        if any(w in text_lower for w in ["не работает", "нет связи", "пропал", "не ловит", "не передает", "не передаёт", "офлайн", "не выходит"]):
+            record_stat("faq_no_signal", sender_id)
+            await event.message.reply(FAQ_NO_SIGNAL_TEXT, attachments=[get_faq_help_or_admin_keyboard()], parse_mode="markdown")
+            return
+        if any(w in text_lower for w in ["тариф", "оператор", "какую сим", "какая сим", "баланс", "110", "смс", "sms"]):
+            record_stat("faq_sim_choice", sender_id)
+            await event.message.reply(FAQ_SIM_CHOICE_TEXT, attachments=[get_faq_back_keyboard()], parse_mode="markdown")
+            return
+        if any(w in text_lower for w in ["хранение", "на зиму", "сколько заряжать", "аккумулятор", "акб", "батаре", "зарядник"]):
+            record_stat("faq_battery", sender_id)
+            await event.message.reply(FAQ_BATTERY_TEXT, attachments=[get_faq_back_keyboard()], parse_mode="markdown")
+            return
+        if any(w in text_lower for w in ["ошейник", "ремень", "грив", "шею", "куда крепить", "рукав"]):
+            record_stat("faq_mount", sender_id)
+            await event.message.reply(FAQ_MOUNT_TEXT, attachments=[get_faq_back_keyboard()], parse_mode="markdown")
+            return
+        if any(w in text_lower for w in ["вопрос", "частые", "faq", "проблема", "сломал"]):
+            record_stat("menu_faq", sender_id)
+            await event.message.reply(
+                text="❓ **Частые вопросы и решение проблем**\n\nВыберите вашу ситуацию ниже — в 95% случаев решение уже есть здесь:",
+                attachments=[get_faq_keyboard()],
+                parse_mode="markdown"
+            )
+            return
+    
     # К. УМНЫЙ АВТООТВЕТЧИК В ЛИЧКЕ + ПЕРЕСЫЛКА ВОПРОСА АДМИНУ
     if is_private and text.strip():
         record_unknown_question(text)
@@ -601,6 +717,42 @@ async def handle_menu_callbacks(event: MessageCallback):
             **target,
             text="⚪ **Видеоинструкции для трекера «Шайба»**\n\nВыберите нужный урок ниже:",
             attachments=[get_shaiba_videos_keyboard()],
+            parse_mode="markdown"
+        )
+
+    elif payload == "menu_faq":
+        await bot.send_message(
+            **target,
+            text="❓ **Частые вопросы и решение проблем**\n\nВыберите вашу ситуацию ниже — в 95% случаев решение уже есть здесь:",
+            attachments=[get_faq_keyboard()],
+            parse_mode="markdown"
+        )
+    elif payload == "faq_no_signal":
+        await bot.send_message(
+            **target,
+            text=FAQ_NO_SIGNAL_TEXT,
+            attachments=[get_faq_help_or_admin_keyboard()],
+            parse_mode="markdown"
+        )
+    elif payload == "faq_sim_choice":
+        await bot.send_message(
+            **target,
+            text=FAQ_SIM_CHOICE_TEXT,
+            attachments=[get_faq_back_keyboard()],
+            parse_mode="markdown"
+        )
+    elif payload == "faq_battery":
+        await bot.send_message(
+            **target,
+            text=FAQ_BATTERY_TEXT,
+            attachments=[get_faq_back_keyboard()],
+            parse_mode="markdown"
+        )
+    elif payload == "faq_mount":
+        await bot.send_message(
+            **target,
+            text=FAQ_MOUNT_TEXT,
+            attachments=[get_faq_back_keyboard()],
             parse_mode="markdown"
         )
 
