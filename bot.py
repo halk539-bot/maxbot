@@ -425,7 +425,8 @@ async def handle_messages(event: MessageCreated):
     text = event.message.body.text or ""
     text_lower = text.strip().lower()
     chat_id = event.message.recipient.chat_id
-    is_private = (str(getattr(event.message.recipient, "chat_type", "")).lower() == "dialog")
+    chat_type_str = str(getattr(event.message.recipient, "chat_type", "")).lower()
+    is_private = ("dialog" in chat_type_str) or (chat_id != GROUP_CHAT_ID)
     sender_id = event.message.sender.user_id
     sender_name = get_member_name(event.message.sender)
 
