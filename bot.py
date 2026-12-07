@@ -42,6 +42,31 @@ ORDER_TEXT = """🛒 Как купить и оформить заказ:
 2. Согласуем удобный способ оплаты и доставки.
 3. Отправляем по всей России (Ozon / WB / СДЭК / Почта России) или самовывоз в Абакане."""
 
+# 3.1. УСЛУГИ И КОМПЛЕКТУЮЩИЕ
+SERVICES_TEXT = """🛠 **Услуги и комплектующие:**
+
+⚙️ **Настройка и ремонт:**
+• Изменение интервала сна — **300 руб.**
+• Замена аккумулятора (АКБ) — **1 500 руб.**
+• Замена SIM-отсека на microSIM (для АДМ50) — **по запросу**
+
+🎒 **Защита и крепление:**
+• Влагозащитная противоударная коробка для АДМ50 — **1 000 руб.**
+• Комплект «ремень + защитный карман» — **1 000 руб.**
+• Пожарный рукав (отрез 1,5 метра) — **600 руб.**
+
+👇 Нажмите кнопку ниже, чтобы заказать услугу или комплектующие:"""
+
+SLEEP_INTERVAL_TEMPLATE_TEXT = """⏱ **Заявка на изменение интервала сна (300 руб.)**
+
+Напишите ответным сообщением здесь **3 пункта** в свободной форме:
+
+1️⃣ **Номер SIM-карты**, которая стоит в трекере;
+2️⃣ **Желаемый интервал сна** (например: раз в 1 час, раз в 2 часа и т.д. — от 15 минут);
+3️⃣ **Ваш логин** от приложения (личного кабинета).
+
+👇 Просто отправьте эти данные в чат ниже — я сразу передам заявку администратору!"""
+
 # 4. ОБЩИЙ ОБЗОР ТРЕКЕРОВ (срабатывает на: трекеры, о трекерах, модели, характеристики)
 TRACKERS_TEXT = """📡 Наши GPS-трекеры для контроля табуна:
 
@@ -232,6 +257,9 @@ def get_menu_keyboard():
         CallbackButton(text="🛒 Как купить", payload="menu_order")
     )
     builder.row(
+        CallbackButton(text="🛠 Услуги и комплектующие", payload="menu_services")
+    )
+    builder.row(
         CallbackButton(text="📡 Сравнение трекеров", payload="menu_trackers")
     )
     builder.row(
@@ -276,6 +304,13 @@ def get_contact_admin_keyboard():
     builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
     return builder.as_markup()
 
+def get_services_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(CallbackButton(text="⏱ Заказать изменение интервала сна", payload="service_sleep_interval", intent="positive"))
+    builder.row(LinkButton(text="✍️ Написать в личку по другим услугам", url=ADMIN_URL))
+    builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
+    return builder.as_markup()
+
 def get_back_menu_keyboard():
     builder = InlineKeyboardBuilder()
     builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
@@ -284,6 +319,8 @@ def get_back_menu_keyboard():
 bot = Bot(TOKEN)
 
 dp = Dispatcher()
+
+WAITING_SLEEP_FORM = set()
 
 def get_member_name(member) -> str:
     if getattr(member, "first_name", None):
@@ -412,12 +449,30 @@ async def handle_new_user(event: UserAdded):
     
     user_name = get_member_name(event.user)
     user_mention = f"[{user_name}](max://user/{event.user.user_id})"
+    
+    # 1. Приветствие в общем чате
     welcome_text = (
         f"👋 Добро пожаловать в чат «Табун под контролем», {user_mention}!\n\n"
-        f"Чтобы посмотреть цены, описание трекеров, условия заказа и видеоинструкции, напишите в чат слово **меню**."
+        f"Нажмите кнопку ниже, чтобы открыть меню с ценами, описанием трекеров, частыми вопросами и видеоинструкциями в личных сообщениях:"
     )
-    sent = await bot.send_message(chat_id=event.chat_id, text=welcome_text, parse_mode="markdown")
+    sent = await bot.send_message(
+        chat_id=event.chat_id,
+        text=welcome_text,
+        attachments=[get_dm_redirect_keyboard()],
+        parse_mode="markdown"
+    )
     asyncio.create_task(delete_later(sent, 180))  # Удалится само через 3 минуты
+
+    # 2. Уведомление администратору в личку
+    if event.user.user_id != ADMIN_ID:
+        try:
+            await bot.send_message(
+                user_id=ADMIN_ID,
+                text=f"👋 **Новый участник в чате «Табун под контролем»:** {user_mention} (ID: `{event.user.user_id}`)",
+                parse_mode="markdown"
+            )
+        except Exception as e:
+            print(f"Не удалось отправить уведомление о новичке админу: {e}", flush=True)
 
 # ОБРАБОТКА СООБЩЕНИЙ
 @dp.message_created()
@@ -557,6 +612,23 @@ async def handle_messages(event: MessageCreated):
         else:
             await event.message.reply(ORDER_TEXT, attachments=[get_contact_admin_keyboard()])
         return
+    
+    # Д1. УСЛУГИ И КОМПЛЕКТУЮЩИЕ
+    services_triggers = [
+        "услуги", "ремонт", "замена акб", "замена батареи", "сим отсек",
+        "сим-отсек", "микросим", "microsim", "коробка", "бокс", "ремень",
+        "карман", "пожарный рукав", "рукав", "интервал сна", "период сна", "комплектующие"
+    ]
+    if len(text_lower) < 55 and any(w in text_lower for w in services_triggers):
+        if not is_private:
+            sent = await event.message.reply(
+                "🛠 Прайс на услуги, ремонт и комплектующие доступен в личке с помощником:",
+                attachments=[get_dm_redirect_keyboard()]
+            )
+            asyncio.create_task(delete_later(sent, 120))
+        else:
+            await event.message.reply(SERVICES_TEXT, attachments=[get_services_keyboard()], parse_mode="markdown")
+        return
 
     # Е. ПОДРОБНО ПРО ADM50
     adm_triggers = ["адм50", "адм 50", "adm50", "adm 50", "про адм"]
@@ -648,6 +720,33 @@ async def handle_messages(event: MessageCreated):
                 parse_mode="markdown"
             )
             return
+        
+    # К-СОН. ПРИЁМ ЗАПОЛНЕННОГО ШАБЛОНА НА ИНТЕРВАЛ СНА
+    if is_private and sender_id in WAITING_SLEEP_FORM and text.strip():
+        WAITING_SLEEP_FORM.discard(sender_id)
+        record_stat("sleep_form_submitted", sender_id)
+        await event.message.reply(
+            text=(
+                "✅ **Заявка на изменение интервала сна принята и передана администратору!**\n\n"
+                "Скоро свяжемся с вами для подтверждения и настройки."
+            ),
+            attachments=[get_back_menu_keyboard()],
+            parse_mode="markdown"
+        )
+        if sender_id != ADMIN_ID:
+            try:
+                user_link = f"[{sender_name}](max://user/{sender_id})"
+                await bot.send_message(
+                    user_id=ADMIN_ID,
+                    text=(
+                        f"⏱ **Заявка на изменение интервала сна от {user_link}:**\n\n"
+                        f"{text.strip()}"
+                    ),
+                    parse_mode="markdown"
+                )
+            except Exception as e:
+                print(f"Не удалось переслать заявку на интервал сна админу: {e}", flush=True)
+        return
     
     # К. УМНЫЙ АВТООТВЕТЧИК В ЛИЧКЕ + ПЕРЕСЫЛКА ВОПРОСА АДМИНУ
     if is_private and text.strip():
@@ -690,6 +789,7 @@ async def handle_menu_callbacks(event: MessageCallback):
     chat_id = event.message.recipient.chat_id
     user_id = event.callback.user.user_id
     record_stat(payload, user_id)
+    WAITING_SLEEP_FORM.discard(user_id)
     target = {"user_id": user_id} if not chat_id else {"chat_id": chat_id}
     if payload == "back_to_menu":
         await bot.send_message(
@@ -702,6 +802,16 @@ async def handle_menu_callbacks(event: MessageCallback):
         await bot.send_message(**target, text=PRICE_TEXT, attachments=[get_contact_admin_keyboard()])
     elif payload == "menu_order":
         await bot.send_message(**target, text=ORDER_TEXT, attachments=[get_contact_admin_keyboard()])
+    elif payload == "menu_services":
+        await bot.send_message(**target, text=SERVICES_TEXT, attachments=[get_services_keyboard()], parse_mode="markdown")
+    elif payload == "service_sleep_interval":
+        WAITING_SLEEP_FORM.add(user_id)
+        await bot.send_message(
+            **target,
+            text=SLEEP_INTERVAL_TEMPLATE_TEXT,
+            attachments=[get_back_menu_keyboard()],
+            parse_mode="markdown"
+        )
     elif payload == "menu_trackers":
         await bot.send_message(**target, text=TRACKERS_TEXT, attachments=[get_back_menu_keyboard()], parse_mode="markdown")
     elif payload == "menu_adm50":
