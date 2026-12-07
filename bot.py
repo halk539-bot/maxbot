@@ -193,6 +193,19 @@ FAQ_MOUNT_TEXT = """🐎 **Как правильно закрепить трек
 3️⃣ **Запасные комплекты:** если со временем ремень или карман порвались, износились или потерялись, их всегда можно докупить у меня отдельно (напишите в личку).
 4️⃣ **Затяжка ремня:** затягивайте так, чтобы между ремнём и шеей проходило 2–3 пальца — он не должен душить лошадь, но и не должен свободно проворачиваться."""
 
+FAQ_FIRST_START_TEXT = """🚀 **Первый запуск трекера: пошаговая инструкция**
+
+Чтобы быстро и без ошибок запустить новый прибор, выполните 6 простых шагов:
+
+1️⃣ **Скачайте приложение «Мобильный диспетчер»** на свой смартфон.
+2️⃣ **Войдите в личный кабинет** — введите логин и пароль из бумажной инструкции, которая идёт в комплекте с трекером.
+3️⃣ **Подготовьте и вставьте SIM-карту в трекер** (какой тариф выбрать и как подготовить симку — смотрите по кнопке ниже).
+4️⃣ **Включите трекер** (как правильно включить прибор — смотрите в разделе «Видеоинструкции»).
+5️⃣ **Вынесите трекер на улицу под открытое небо** — в доме или под крышей спутники GPS/ГЛОНАСС не ловятся! В течение часа трекер поймает спутники, определит местоположение и дальше будет обновлять координаты с заданной периодичностью.
+6️⃣ **Проверьте заряд в приложении:** если увидите, что уровень заряда ниже 100%, обязательно полностью зарядите трекер перед отправкой в табун (используйте только комплектное зарядное устройство).
+
+👇 Все нужные разделы и видеоуроки открываются одним нажатием:"""
+
 # 8. АНТИСПАМ (слова и ссылки, которые удаляются у обычных участников)
 STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
     "казино", "крипта", "ставки", "легкий заработок", "подработка на дому"]
@@ -273,11 +286,20 @@ def get_menu_keyboard():
 
 def get_faq_keyboard():
     builder = InlineKeyboardBuilder()
+    builder.row(CallbackButton(text="🚀 Первый запуск трекера", payload="faq_first_start", intent="positive"))
     builder.row(CallbackButton(text="📡 Трекер не работает / нет связи", payload="faq_no_signal"))
     builder.row(CallbackButton(text="💳 Какую SIM-карту и тариф выбрать", payload="faq_sim_choice"))
     builder.row(CallbackButton(text="🔋 Зарядка и зимнее хранение", payload="faq_battery"))
     builder.row(CallbackButton(text="🐎 Как закрепить на лошади", payload="faq_mount"))
     builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
+    return builder.as_markup()
+
+def get_faq_first_start_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(CallbackButton(text="💳 Какую SIM-карту и тариф выбрать", payload="faq_sim_choice"))
+    builder.row(CallbackButton(text="🎬 Видеоинструкции (включение и зарядка)", payload="menu_videos", intent="positive"))
+    builder.row(CallbackButton(text="❓ К другим частым вопросам", payload="menu_faq"))
+    builder.row(CallbackButton(text="⬅️ В главное меню", payload="back_to_menu"))
     return builder.as_markup()
 
 def get_faq_back_keyboard():
@@ -696,6 +718,10 @@ async def handle_messages(event: MessageCreated):
     
     # К0. ПЕРЕХВАТ ЧАСТЫХ ВОПРОСОВ (FAQ) В ЛИЧКЕ
     if is_private and text.strip():
+        if any(w in text_lower for w in ["первый запуск", "как запустить", "начать работу", "активировать трекер", "новый трекер"]):
+            record_stat("faq_first_start", sender_id)
+            await event.message.reply(FAQ_FIRST_START_TEXT, attachments=[get_faq_first_start_keyboard()], parse_mode="markdown")
+            return     
         if any(w in text_lower for w in ["не работает", "нет связи", "пропал", "не ловит", "не передает", "не передаёт", "офлайн", "не выходит"]):
             record_stat("faq_no_signal", sender_id)
             await event.message.reply(FAQ_NO_SIGNAL_TEXT, attachments=[get_faq_help_or_admin_keyboard()], parse_mode="markdown")
@@ -862,6 +888,13 @@ async def handle_menu_callbacks(event: MessageCallback):
             attachments=[get_faq_keyboard()],
             parse_mode="markdown"
         )
+    elif payload == "faq_first_start":
+        await bot.send_message(
+            **target,
+            text=FAQ_FIRST_START_TEXT,
+            attachments=[get_faq_first_start_keyboard()],
+            parse_mode="markdown"
+        )     
     elif payload == "faq_no_signal":
         await bot.send_message(
             **target,
