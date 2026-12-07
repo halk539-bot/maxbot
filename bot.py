@@ -5,10 +5,13 @@ from datetime import datetime
 from maxapi import Bot, Dispatcher
 from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback, BotStarted, InputMedia
 from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
+from gigachat import GigaChat
+from gigachat.models import Chat, Messages, MessagesRole
 
 # ================= НАСТРОЙКИ БОТА (МЕНЯТЬ ЗДЕСЬ) =================
 
 TOKEN = os.getenv("BOT_TOKEN")
+GIGACHAT_KEY = os.getenv("MDFhMjUxNDgtNTRmMS03ZmM2LWIyNWUtMmM1NTQ1ZGQ4NmIxOmJmNTExOWMzLWZhYjYtNDA3OC1iOTJkLTE3OTJjMWU1YjE1ZA==")
 BOT_URL = "https://max.ru/se15226857_bot"
 ADMIN_URL = "https://max.ru/u/f9LHodD0cOIubGG9AMDbVCpd87QHH8HUG7S633uO5xIK38HZzK8_oQP3iGI"
 ADMIN_ID = 53853553
@@ -210,6 +213,54 @@ FAQ_FIRST_START_TEXT = """🚀 **Первый запуск трекера: по�
 STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
     "казино", "крипта", "ставки", "легкий заработок", "подработка на дому"]
 
+# ================= НЕЙРОСЕТЬ GIGACHAT =================
+SYSTEM_PROMPT = f"""
+Ты — вежливый виртуальный консультант магазина GPS-трекеров для лошадей и КРС «Табун под контролем».
+Отвечай кратко, дружелюбно и строго на основе приведённой ниже справки.
+
+Жёсткие правила:
+1. Не придумывай цены, характеристики и условия, которых нет в справке.
+2. Если вопрос требует проверки конкретного трекера (по номеру SIM-карты или логину), оформления индивидуального заказа или личной консультации — предложи нажать кнопку «Написать в личку для заказа».
+3. Отвечай только на темы, связанные с GPS-трекерами, лошадьми, пастбищами и работой сервиса. На посторонние темы (рецепты, погода, политика и т.д.) вежливо отказывайся отвечать.
+
+СПРАВКА ПО ТОВАРАМ И УСЛУГАМ:
+{PRICE_TEXT}
+{ORDER_TEXT}
+{SERVICES_TEXT}
+{TRACKERS_TEXT}
+{ADM50_TEXT}
+{BOSTON_TEXT}
+{FAQ_NO_SIGNAL_TEXT}
+{FAQ_SIM_CHOICE_TEXT}
+{FAQ_BATTERY_TEXT}
+{FAQ_MOUNT_TEXT}
+{FAQ_FIRST_START_TEXT}
+"""
+
+async def ask_gigachat(user_text: str) -> str:
+    if not GIGACHAT_KEY:
+        return ""
+    try:
+        async with GigaChat(
+            credentials=GIGACHAT_KEY,
+            base_url="https://giga.chat",
+            scope="GIGACHAT_API_PERS",
+            verify_ssl_certs=False,
+        ) as giga:
+            payload = Chat(
+                messages=[
+                    Messages(role=MessagesRole.SYSTEM, content=SYSTEM_PROMPT),
+                    Messages(role=MessagesRole.USER, content=user_text),
+                ],
+                temperature=0.3,
+                max_tokens=500,
+            )
+            response = await giga.achat(payload)
+            return response.choices[0].message.content
+    except Exception as e:
+        print(f"Ошибка GigaChat: {e}", flush=True)
+        return ""
+# =======================================================
 # =================================================================
 
 # Выбор модели для видеоинструкций
@@ -774,23 +825,36 @@ async def handle_messages(event: MessageCreated):
                 print(f"Не удалось переслать заявку на интервал сна админу: {e}", flush=True)
         return
     
-    # К. УМНЫЙ АВТООТВЕТЧИК В ЛИЧКЕ + ПЕРЕСЫЛКА ВОПРОСА АДМИНУ
+    # К. УМНЫЙ АВТООТВЕТЧИК В ЛИЧКЕ (GIGACHAT) + УВЕДОМЛЕНИЕ АДМИНУ
     if is_private and text.strip():
         record_unknown_question(text)
-        await event.message.reply(
-            text=(
-                "🤖 Я передал ваш вопрос администратору — ответим максимально быстро!\n\n"
-                "Также вы можете написать напрямую по кнопке ниже или вернуться в меню:"
-            ),
-            attachments=[get_contact_admin_keyboard()]
-        )
-        # Отправляем уведомление админу
+        ai_reply = await ask_gigachat(text)
+
+        if ai_reply:
+            await event.message.reply(
+                text=ai_reply,
+                attachments=[get_contact_admin_keyboard()],
+                parse_mode="markdown"
+            )
+        else:
+            await event.message.reply(
+                text=(
+                    "🤖 Я передал ваш вопрос администратору — ответим максимально быстро!\n\n"
+                    "Также вы можете написать напрямую по кнопке ниже или вернуться в меню:"
+                ),
+                attachments=[get_contact_admin_keyboard()]
+            )
+
+        # Отправляем уведомление админу (вместе с тем, что ответил ИИ)
         if sender_id != ADMIN_ID:
             try:
                 user_link = f"[{sender_name}](max://user/{sender_id})"
+                admin_note = f"📩 **Новый вопрос в боте от {user_link}:**\n\n«{text.strip()}»"
+                if ai_reply:
+                    admin_note += f"\n\n🤖 **Ответ ИИ:**\n{ai_reply}"
                 await bot.send_message(
                     user_id=ADMIN_ID,
-                    text=f"📩 **Новый вопрос в боте от {user_link}:**\n\n«{text.strip()}»",
+                    text=admin_note,
                     parse_mode="markdown"
                 )
             except Exception as e:
