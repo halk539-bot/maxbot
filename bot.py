@@ -1,3 +1,5 @@
+import functools
+print = functools.partial(print, flush=True)
 import os
 import json
 import asyncio
@@ -11,7 +13,7 @@ from gigachat.models import Chat, Messages, MessagesRole
 # ================= НАСТРОЙКИ БОТА (МЕНЯТЬ ЗДЕСЬ) =================
 
 TOKEN = os.getenv("BOT_TOKEN")
-GIGACHAT_KEY = os.getenv("MDFhMjUxNDgtNTRmMS03ZmM2LWIyNWUtMmM1NTQ1ZGQ4NmIxOmJmNTExOWMzLWZhYjYtNDA3OC1iOTJkLTE3OTJjMWU1YjE1ZA==")
+GIGACHAT_KEY = os.getenv("GIGACHAT_CREDENTIALS")
 BOT_URL = "https://max.ru/se15226857_bot"
 ADMIN_URL = "https://max.ru/u/f9LHodD0cOIubGG9AMDbVCpd87QHH8HUG7S633uO5xIK38HZzK8_oQP3iGI"
 ADMIN_ID = 53853553
@@ -239,11 +241,11 @@ SYSTEM_PROMPT = f"""
 
 async def ask_gigachat(user_text: str) -> str:
     if not GIGACHAT_KEY:
+        print("GIGACHAT_CREDENTIALS пуст!", flush=True)
         return ""
     try:
         async with GigaChat(
             credentials=GIGACHAT_KEY,
-            base_url="https://giga.chat",
             scope="GIGACHAT_API_PERS",
             verify_ssl_certs=False,
         ) as giga:
@@ -258,10 +260,9 @@ async def ask_gigachat(user_text: str) -> str:
             response = await giga.achat(payload)
             return response.choices[0].message.content
     except Exception as e:
-        print(f"Ошибка GigaChat: {e}", flush=True)
+        print(f"Ошибка GigaChat: {type(e).__name__}: {e}", flush=True)
         return ""
 # =======================================================
-# =================================================================
 
 # Выбор модели для видеоинструкций
 def get_videos_models_keyboard():
