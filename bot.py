@@ -736,13 +736,14 @@ async def handle_messages(event: MessageCreated):
     if len(text_lower) < 50 and any(w in text_lower for w in boston_triggers):
         if not is_private:
             sent = await event.message.reply(
-                "📍 Подробное описание трекера **Boston** смотрите в личке с помощником:",
+                "📍 Подробное описание и фото трекера **Boston** смотрите в личке с помощником:",
                 attachments=[get_dm_redirect_keyboard()],
                 parse_mode="markdown"
             )
             asyncio.create_task(delete_later(sent, 120))
         else:
-            await event.message.reply(BOSTON_TEXT, attachments=[get_back_menu_keyboard()], parse_mode="markdown")
+            att = [InputMedia(path="boston.jpg"), get_contact_admin_keyboard()] if os.path.exists("boston.jpg") else [get_contact_admin_keyboard()]
+            await event.message.reply(BOSTON_TEXT, attachments=att, parse_mode="markdown")
         return
 
     # З. ОБЩИЙ ОБЗОР ТРЕКЕРОВ
@@ -921,7 +922,8 @@ async def handle_menu_callbacks(event: MessageCallback):
         att = [InputMedia(path="adm50.jpg"), get_contact_admin_keyboard()] if os.path.exists("adm50.jpg") else [get_contact_admin_keyboard()]
         await bot.send_message(**target, text=ADM50_TEXT, attachments=att, parse_mode="markdown")
     elif payload == "menu_boston":
-        await bot.send_message(**target, text=BOSTON_TEXT, attachments=[get_back_menu_keyboard()], parse_mode="markdown")
+        att = [InputMedia(path="boston.jpg"), get_contact_admin_keyboard()] if os.path.exists("boston.jpg") else [get_contact_admin_keyboard()]
+        await bot.send_message(**target, text=BOSTON_TEXT, attachments=att, parse_mode="markdown")
     elif payload == "menu_videos":
         await bot.send_message(
             **target,
