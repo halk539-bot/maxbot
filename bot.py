@@ -247,6 +247,7 @@ async def ask_gigachat(user_text: str) -> str:
         async with GigaChat(
             credentials=GIGACHAT_KEY,
             scope="GIGACHAT_API_PERS",
+            model="GigaChat-2",
             verify_ssl_certs=False,
         ) as giga:
             payload = Chat(
@@ -262,6 +263,7 @@ async def ask_gigachat(user_text: str) -> str:
     except Exception as e:
         print(f"Ошибка GigaChat: {type(e).__name__}: {e}", flush=True)
         return ""
+
 # =======================================================
 
 # Выбор модели для видеоинструкций
