@@ -30,6 +30,7 @@ MENU_TEXT = """🧭 Помощник чата «Табун под контрол
 📡 **трекеры** — краткое сравнение моделей (АДМ50 и Boston)
 🔋 **адм50** — подробно про флагманский трекер ADM50
 📍 **бостон** — подробно про автономный и доступный трекер Boston
+🚰 **автопоилки** — каталог незамерзающих автопоилок Istok
 🎬 **инструкция** — видеоуроки (включение, сим-карта, геозоны, поиск, крепление)"""
 
 # 2. ЦЕНЫ (срабатывает на: стоимость, цена, прайс, сколько стоит)
@@ -61,6 +62,76 @@ SERVICES_TEXT = """🛠 **Услуги и комплектующие:**
 • Пожарный рукав ДУ80 (отрез 1,5 метра) — **600 руб.**
 
 👇 Нажмите кнопку ниже, чтобы заказать услугу или комплектующие:"""
+
+# 3.2. АВТОПОИЛКИ ISTOK
+DRINKERS_MENU_TEXT = """🚰 **Автопоилки Istok для лошадей, КРС и МРС**
+
+Надёжные российские автопоилки с 5-слойным ударопрочным корпусом и безопасным подогревом (работают в морозы до -45°C):
+
+• **Зимние поплавковые (с подогревом)** — для табуна и стада от 30 до 200 голов
+• **Открытые и промышленные (с подогревом)** — от 60 до 350 голов
+• **Индивидуальная в денник и для МРС** — от 19 500 руб.
+
+👇 Выберите категорию ниже, чтобы посмотреть модели, объём и цены:"""
+
+DRINKERS_POPLAVOK_TEXT = """❄️ **Зимние поплавковые автопоилки Istok (с подогревом и утеплением)**
+
+Не замерзают зимой, 5-слойные ударопрочные стенки, греющий элемент полностью изолирован от воды:
+
+🔹 **Istok 4** — **64 000 руб.**
+• Объём: **86 л** | Высота поения: **51 см**
+• Подогрев / утепление: **да** (потребление 150 Вт)
+• Производительность: до 60 голов мясного / до 30 голов молочного направления
+
+🔹 **Istok 1** — **88 000 руб.**
+• Объём: **115 л** | Высота поения: **51 см**
+• Подогрев / утепление: **да** (потребление 196 Вт)
+• Производительность: до 110 голов мясного / до 60 голов молочного направления
+
+🔹 **Istok 5** — **114 500 руб.**
+• Объём: **190 л** | Высота поения: **51 см**
+• Подогрев / утепление: **да** (потребление 290 Вт)
+• Производительность: до 200 голов мясного / до 100 голов молочного направления
+
+👇 Нажмите кнопку ниже, чтобы написать мне для заказа или получения видеообзора:"""
+
+DRINKERS_OPEN_TEXT = """🌊 **Открытые и промышленные автопоилки Istok (с подогревом)**
+
+🔹 **Istok 2 (открытая)** — **75 000 руб.**
+• Объём: **115 л** | Высота поения: **45 см**
+• Подогрев / утепление: **да** (потребление 196 Вт)
+• Производительность: до 110 голов мясного / до 60 голов молочного направления
+
+🔹 **Istok 6 (промышленная открытая)** — **122 000 руб.**
+• Объём: **420 л** | Высота поения: **45 см**
+• Подогрев / утепление: **да** (потребление 704 Вт)
+• Производительность: до 350 голов мясного / до 180 голов молочного направления
+
+👇 Нажмите кнопку ниже, чтобы написать мне для заказа или расчёта доставки:"""
+
+DRINKERS_INDIVIDUAL_TEXT = """🐎 **Индивидуальная поилка в денник и сферическая для МРС**
+
+🔹 **Istok 7 (индивидуальная настенная)** — **19 500 руб.**
+• Объём: **10 л** | Высота поения: **регулируемая**
+• Подогрев / утепление: **да** (потребление 60 Вт)
+• Отличный вариант для установки в денник или конюшню
+
+🔹 **Istok 3 (сферическая для МРС)** — **38 000 руб.**
+• Объём: **70 л** | Высота поения: **31 см**
+• Подогрев / утепление: **нет** (потребление 0 Вт)
+• Производительность: до 100 голов МРС
+
+👇 Нажмите кнопку ниже, чтобы написать мне для заказа:"""
+
+DRINKERS_FEATURES_TEXT = """🛡 **Технологии и преимущества автопоилок Istok**
+
+1️⃣ **5-слойные ударопрочные стенки** во всех утеплённых моделях — выдерживают активную эксплуатацию табуном и стадом.
+2️⃣ **Максимальная электробезопасность:** греющий элемент полностью изолирован от воды и равномерно распределён по дну поилки (контакта с водой нет).
+3️⃣ **Лёгкость обслуживания:** удобный доступ внутрь, поилку легко и быстро мыть.
+4️⃣ **Дополнительные опции:** любую модель можно доукомплектовать системой фильтрации.
+5️⃣ **Официальная гарантия** от производителя и отправка видеообзоров перед покупкой.
+
+👇 По всем вопросам и для оформления заказа пишите мне в личные сообщения:"""
 
 SLEEP_INTERVAL_TEMPLATE_TEXT = """⏱ **Заявка на изменение интервала сна (300 руб.)**
 
@@ -219,11 +290,11 @@ STOP_WORDS = ["http://", "https://", "t.me/", "max.ru/", "://vk.com",
 SYSTEM_PROMPT = f"""
 Ты — вежливый виртуальный помощник и консультант сообщества коневладельцев и магазина GPS-трекеров «Табун под контролем».
 Ты помогаешь участникам по двум направлениям:
-1. Консультации по GPS-трекерам, настройке, тарифам и услугам магазина.
+1. Консультации по GPS-трекерам (ADM50, Boston, Шайба), автопоилкам Istok, настройке, тарифам и услугам магазина.
 2. Полезные советы по коневодству: кормление, содержание, табунный и свободный выпас, уход за лошадьми, подготовка к зиме и лету, подбор амуниции.
 
 Жёсткие правила:
-1. По ценам, моделям трекеров (ADM50, Boston, Шайба), условиям заказа, доставки и услугам отвечай СТРОГО на основе приведённой ниже справки. Ничего не выдумывай от себя.
+1. По ценам, моделям трекеров (ADM50, Boston, Шайба), автопоилкам (Istok 1–7), условиям заказа, доставки и услугам отвечай СТРОГО на основе приведённой ниже справки. Ничего не выдумывай от себя и не называй никаких телефонных номеров.
 2. Если вопрос требует проверки конкретного трекера (по номеру SIM-карты или логину) или оформления заказа — предложи нажать кнопку «Написать в личку для заказа».
 3. В вопросах про лошадей (кормление, выпас, содержание, уход) давай практичные, понятные советы с учётом табунного содержания.
 4. В вопросах лечения и болезней лошадей: подскажи, на какие симптомы обратить внимание и какую безопасную первую помощь оказать до приезда специалиста, но ОБЯЗАТЕЛЬНО добавляй, что точный диагноз и дозировки лекарств должен назначить ветеринарный врач.
@@ -233,6 +304,10 @@ SYSTEM_PROMPT = f"""
 {PRICE_TEXT}
 {ORDER_TEXT}
 {SERVICES_TEXT}
+{DRINKERS_POPLAVOK_TEXT}
+{DRINKERS_OPEN_TEXT}
+{DRINKERS_INDIVIDUAL_TEXT}
+{DRINKERS_FEATURES_TEXT}
 {TRACKERS_TEXT}
 {ADM50_TEXT}
 {BOSTON_TEXT}
@@ -331,6 +406,9 @@ def get_menu_keyboard():
         CallbackButton(text="🛠 Услуги и комплектующие", payload="menu_services")
     )
     builder.row(
+        CallbackButton(text="🚰 Автопоилки Istok", payload="menu_drinkers", intent="positive")
+    )  
+    builder.row(
         CallbackButton(text="📡 Сравнение трекеров", payload="menu_trackers")
     )
     builder.row(
@@ -340,6 +418,23 @@ def get_menu_keyboard():
     builder.row(
         CallbackButton(text="🎬 Видеоинструкции", payload="menu_videos", intent="positive")
     )
+    return builder.as_markup()
+
+def get_drinkers_menu_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(CallbackButton(text="❄️ Зимние поплавковые (Istok 1, 4, 5)", payload="drinkers_poplavok"))
+    builder.row(CallbackButton(text="🌊 Открытые и пром. (Istok 2, 6)", payload="drinkers_open"))
+    builder.row(CallbackButton(text="🐎 В денник и для МРС (Istok 7, 3)", payload="drinkers_individual"))
+    builder.row(CallbackButton(text="🛡 Преимущества и защита Istok", payload="drinkers_features"))
+    builder.row(LinkButton(text="✍️ Написать в личку для заказа / видеообзора", url=ADMIN_URL))
+    builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
+    return builder.as_markup()
+
+def get_drinkers_item_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="✍️ Написать в личку для заказа", url=ADMIN_URL))
+    builder.row(CallbackButton(text="⬅️ К выбору автопоилок", payload="menu_drinkers"))
+    builder.row(CallbackButton(text="🏠 В главное меню", payload="back_to_menu"))
     return builder.as_markup()
 
 def get_faq_keyboard():
@@ -654,6 +749,31 @@ async def handle_messages(event: MessageCreated):
         except Exception as e:
             await event.message.reply(f"❌ Ошибка при отправке анонса: {e}")
         return
+
+    # РАЗОВЫЙ АНОНС АВТОПОИЛОК ISTOK В ОБЩИЙ ЧАТ (срабатывает на /announce_drinkers от админа в личке)
+    if is_private and sender_id == ADMIN_ID and text_lower == "/announce_drinkers":
+        drinkers_announce_text = (
+            "🚰 **Новинка в нашем сообществе: незамерзающие автопоилки Istok!**\n\n"
+            "Больше не нужно колоть лёд зимой и носить воду вёдрами — в помощнике появился каталог российских автопоилок для лошадей (от индивидуальных в денник до уличных на весь табун).\n\n"
+            "**Главные плюсы Istok:**\n"
+            "❄️ **Работают в морозы до -45°C** — 5-слойный ударопрочный корпус и равномерный подогрев дна;\n"
+            "⚡ **Гарантия 11 лет на нагреватель** — элемент полностью изолирован от воды (полная электробезопасность);\n"
+            "🐎 **Здоровье и упитанность лошадей** — постоянный доступ к тёплой воде зимой улучшает усвоение кормов и снижает риск колик и простуд;\n"
+            "💰 **Цены от 19 500 руб.** (в денник с подогревом) и **от 64 000 руб.** (зимние уличные на табун).\n\n"
+            "👇 **Нажмите кнопку ниже, откройте в меню раздел «🚰 Автопоилки Istok» или напишите мне в личку для заказа и видеообзора!**"
+        )
+        try:
+            att = [InputMedia(path="istok_announce.jpg"), get_dm_redirect_keyboard()] if os.path.exists("istok_announce.jpg") else [get_dm_redirect_keyboard()]
+            await bot.send_message(
+                chat_id=GROUP_CHAT_ID,
+                text=drinkers_announce_text,
+                attachments=att,
+                parse_mode="markdown"
+            )
+            await event.message.reply("✅ Анонс про автопоилки Istok опубликован в общем чате!")
+        except Exception as e:
+            await event.message.reply(f"❌ Ошибка при отправке анонса: {e}")
+        return  
     
     # В. ГЛАВНОЕ МЕНЮ
     menu_triggers = ["/start", "/help", "меню", "помощь", "команды", "справка"]
@@ -715,7 +835,22 @@ async def handle_messages(event: MessageCreated):
         else:
             await event.message.reply(SERVICES_TEXT, attachments=[get_services_keyboard()], parse_mode="markdown")
         return
-
+    
+    # Д2. АВТОПОИЛКИ ISTOK
+    drinkers_triggers = ["поилк", "автопоилк", "istok", "исток"]
+    if len(text_lower) < 55 and any(w in text_lower for w in drinkers_triggers):
+        record_stat("menu_drinkers", sender_id)
+        if not is_private:
+            sent = await event.message.reply(
+                "🚰 Каталог, характеристики и цены на **автопоилки Istok** доступны в личке с помощником:",
+                attachments=[get_dm_redirect_keyboard()],
+                parse_mode="markdown"
+            )
+            asyncio.create_task(delete_later(sent, 120))
+        else:
+            await event.message.reply(DRINKERS_MENU_TEXT, attachments=[get_drinkers_menu_keyboard()], parse_mode="markdown")
+        return
+    
     # Е. ПОДРОБНО ПРО ADM50
     adm_triggers = ["адм50", "адм 50", "adm50", "adm 50", "про адм"]
     if len(text_lower) < 50 and any(w in text_lower for w in adm_triggers):
@@ -908,6 +1043,19 @@ async def handle_menu_callbacks(event: MessageCallback):
         await bot.send_message(**target, text=ORDER_TEXT, attachments=[get_contact_admin_keyboard()])
     elif payload == "menu_services":
         await bot.send_message(**target, text=SERVICES_TEXT, attachments=[get_services_keyboard()], parse_mode="markdown")
+    elif payload == "menu_drinkers":
+        await bot.send_message(**target, text=DRINKERS_MENU_TEXT, attachments=[get_drinkers_menu_keyboard()], parse_mode="markdown")
+    elif payload == "drinkers_poplavok":
+        att = [InputMedia(path="istok_poplavok.jpg"), get_drinkers_item_keyboard()] if os.path.exists("istok_poplavok.jpg") else [get_drinkers_item_keyboard()]
+        await bot.send_message(**target, text=DRINKERS_POPLAVOK_TEXT, attachments=att, parse_mode="markdown")
+    elif payload == "drinkers_open":
+        att = [InputMedia(path="istok_open.jpg"), get_drinkers_item_keyboard()] if os.path.exists("istok_open.jpg") else [get_drinkers_item_keyboard()]
+        await bot.send_message(**target, text=DRINKERS_OPEN_TEXT, attachments=att, parse_mode="markdown")
+    elif payload == "drinkers_individual":
+        att = [InputMedia(path="istok_individual.jpg"), get_drinkers_item_keyboard()] if os.path.exists("istok_individual.jpg") else [get_drinkers_item_keyboard()]
+        await bot.send_message(**target, text=DRINKERS_INDIVIDUAL_TEXT, attachments=att, parse_mode="markdown")
+    elif payload == "drinkers_features":
+        await bot.send_message(**target, text=DRINKERS_FEATURES_TEXT, attachments=[get_drinkers_item_keyboard()], parse_mode="markdown")
     elif payload == "service_sleep_interval":
         WAITING_SLEEP_FORM.add(user_id)
         await bot.send_message(
