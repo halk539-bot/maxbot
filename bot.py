@@ -329,10 +329,30 @@ SYSTEM_PROMPT = f"""
 {FAQ_FIRST_START_TEXT}
 """
 
-async def ask_gigachat(user_text: str) -> str:
+import time  # <-- можно добавить сюда или в самое начало файла к остальным import
+
+CHAT_HISTORY = {}  # {user_id: {"updated": timestamp, "messages": [...]}}
+HISTORY_TTL = 1800  # 30 минут (1800 секунд)
+MAX_HISTORY_MESSAGES = 6  # последние 3 вопроса и 3 ответа
+
+async def ask_gigachat(user_id: int, user_text: str) -> str:
     if not GIGACHAT_KEY:
         print("GIGACHAT_CREDENTIALS пуст!", flush=True)
         return ""
+
+    now_ts = time.time()
+    user_session = CHAT_HISTORY.get(user_id)
+
+    # Если прошло больше 30 минут — очищаем старую историю
+    if not user_session or (now_ts - user_session["updated"] > HISTORY_TTL):
+        user_session = {"updated": now_ts, "messages": []}
+
+    # Добавляем новый вопрос пользователя в историю
+    user_session["messages"].append(Messages(role=MessagesRole.USER, content=user_text))
+    user_session["messages"] = user_session["messages"][-MAX_HISTORY_MESSAGES:]
+    user_session["updated"] = now_ts
+    CHAT_HISTORY[user_id] = user_session
+
     try:
         async with GigaChat(
             credentials=GIGACHAT_KEY,
@@ -343,13 +363,19 @@ async def ask_gigachat(user_text: str) -> str:
             payload = Chat(
                 messages=[
                     Messages(role=MessagesRole.SYSTEM, content=SYSTEM_PROMPT),
-                    Messages(role=MessagesRole.USER, content=user_text),
+                    *user_session["messages"],
                 ],
                 temperature=0.3,
                 max_tokens=500,
             )
             response = await giga.achat(payload)
-            return response.choices[0].message.content
+            answer = response.choices[0].message.content
+
+            # Сохраняем ответ ассистента в историю диалога
+            user_session["messages"].append(Messages(role=MessagesRole.ASSISTANT, content=answer))
+            user_session["messages"] = user_session["messages"][-MAX_HISTORY_MESSAGES:]
+            user_session["updated"] = time.time()
+            return answer
     except Exception as e:
         print(f"Ошибка GigaChat: {type(e).__name__}: {e}", flush=True)
         return ""
@@ -1060,7 +1086,8 @@ async def handle_messages(event: MessageCreated):
     # К. УМНЫЙ АВТООТВЕТЧИК В ЛИЧКЕ (GIGACHAT) + УВЕДОМЛЕНИЕ АДМИНУ
     if is_private and text.strip():
         record_unknown_question(text)
-        ai_reply = await ask_gigachat(text)
+        record_stat("ai_question", sender_id)
+        ai_reply = await ask_gigachat(sender_id, text)
 
         if ai_reply:
             await event.message.reply(
@@ -1328,6 +1355,7 @@ async def scheduler_task():
     last_winter_day = None
     last_sim_month = None
     last_battery_month = None
+    last_hosting_day = None
 
     while True:
         now = datetime.now()
@@ -1366,6 +1394,33 @@ async def scheduler_task():
                 print(f"Памятка про замену АКБ отправлена в чат ({now.date()}).", flush=True)
             except Exception as e:
                 print(f"Ошибка отправки памятки про АКБ: {e}", flush=True)
+
+        # Г. ЛИЧНОЕ НАПОМИНАНИЕ АДМИНУ ОБ ОПЛАТЕ ХОСТИНГА (1-го и 3-го числа в 13:00)
+        if now.day in (1, 3) and now.hour == 13 and last_hosting_day != now.date():
+            try:
+                hosting_kb = InlineKeyboardBuilder()
+                hosting_kb.row(LinkButton(text="💳 Перейти в личный кабинет Bothost", url="https://bothost.ru"))
+                if now.day == 1:
+                    remind_text = (
+                        "🔔 **Напоминание администратору: скоро продление хостинга!**\n\n"
+                        "До окончания оплаченного периода на **Bothost** осталось ~3–4 дня.\n"
+                        "💡 *Совет:* перед оплатой отправьте сюда команду `/backup`, чтобы сохранить актуальную базу пользователей."
+                    )
+                else:
+                    remind_text = (
+                        "🚨 **Контрольное напоминание: завтра заканчивается тариф Bothost!**\n\n"
+                        "Не забудьте продлить оплату, чтобы бот продолжал работать без остановки."
+                    )
+                await bot.send_message(
+                    user_id=ADMIN_ID,
+                    text=remind_text,
+                    attachments=[hosting_kb.as_markup()],
+                    parse_mode="markdown"
+                )
+                last_hosting_day = now.date()
+                print(f"Напоминание про оплату хостинга отправлено админу ({now.date()}).", flush=True)
+            except Exception as e:
+                print(f"Ошибка отправки напоминания про хостинг: {e}", flush=True)
 
         await asyncio.sleep(300)
 
