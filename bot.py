@@ -52,6 +52,7 @@ ORDER_TEXT = """🛒 Как купить и оформить заказ:
 SERVICES_TEXT = """🛠 **Услуги и комплектующие:**
 
 ⚙️ **Настройка и ремонт:**
+• Диагностика трекера (удалённо или при отправке) — **300 руб.**
 • Изменение интервала сна — **300 руб.**
 • Замена аккумулятора (АКБ) — **1 500 руб.**
 • Замена SIM-отсека на microSIM (для АДМ50) — **1 500 руб.**
@@ -62,6 +63,16 @@ SERVICES_TEXT = """🛠 **Услуги и комплектующие:**
 • Пожарный рукав ДУ80 (отрез 1,5 метра) — **600 руб.**
 
 👇 Нажмите кнопку ниже, чтобы заказать услугу или комплектующие:"""
+
+DIAGNOSTICS_TEMPLATE_TEXT = """🔍 **Заявка на диагностику трекера (300 руб.)**
+
+Напишите ответным сообщением здесь **3 пункта** в свободной форме:
+
+1️⃣ **Модель трекера** (ADM50, Boston или Шайба) и в чём проблема;
+2️⃣ **Номер SIM-карты**, которая стоит в трекере;
+3️⃣ **Ваш логин** от приложения (личного кабинета).
+
+👇 Просто отправьте эти данные в чат ниже — я сразу передам заявку администратору!"""
 
 # 3.2. АВТОПОИЛКИ ISTOK
 DRINKERS_MENU_TEXT = """🚰 **Автопоилки Istok для лошадей, КРС и МРС**
@@ -501,6 +512,7 @@ def get_boston_keyboard():
 
 def get_services_keyboard():
     builder = InlineKeyboardBuilder()
+    builder.row(CallbackButton(text="🔍 Заказать диагностику (300 руб.)", payload="service_diagnostics", intent="positive"))
     builder.row(CallbackButton(text="⏱ Заказать изменение интервала сна", payload="service_sleep_interval", intent="positive"))
     builder.row(LinkButton(text="✍️ Написать в личку по другим услугам", url=ADMIN_URL))
     builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
@@ -516,6 +528,7 @@ bot = Bot(TOKEN)
 dp = Dispatcher()
 
 WAITING_SLEEP_FORM = set()
+WAITING_DIAGNOSTICS_FORM = set()
 
 def get_member_name(member) -> str:
     if getattr(member, "first_name", None):
@@ -864,7 +877,7 @@ async def handle_messages(event: MessageCreated):
     
     # Д1. УСЛУГИ И КОМПЛЕКТУЮЩИЕ
     services_triggers = [
-        "услуги", "ремонт", "замена акб", "замена батареи", "сим отсек",
+        "услуги", "ремонт", "диагностик", "замена акб", "замена батареи", "сим отсек",
         "сим-отсек", "микросим", "microsim", "коробка", "бокс", "ремень",
         "карман", "пожарный рукав", "рукав", "интервал сна", "период сна", "комплектующие"
     ]
@@ -1016,6 +1029,33 @@ async def handle_messages(event: MessageCreated):
             except Exception as e:
                 print(f"Не удалось переслать заявку на интервал сна админу: {e}", flush=True)
         return
+
+    # К-ДИАГНОСТИКА. ПРИЁМ ЗАПОЛНЕННОГО ШАБЛОНА НА ДИАГНОСТИКУ
+    if is_private and sender_id in WAITING_DIAGNOSTICS_FORM and text.strip():
+        WAITING_DIAGNOSTICS_FORM.discard(sender_id)
+        record_stat("diagnostics_form_submitted", sender_id)
+        await event.message.reply(
+            text=(
+                "✅ **Заявка на диагностику трекера принята и передана администратору!**\n\n"
+                "Скоро проверим данные и свяжемся с вами."
+            ),
+            attachments=[get_back_menu_keyboard()],
+            parse_mode="markdown"
+        )
+        if sender_id != ADMIN_ID:
+            try:
+                user_link = f"[{sender_name}](max://user/{sender_id})"
+                await bot.send_message(
+                    user_id=ADMIN_ID,
+                    text=(
+                        f"🔍 **Заявка на диагностику трекера (300 руб.) от {user_link}:**\n\n"
+                        f"{text.strip()}"
+                    ),
+                    parse_mode="markdown"
+                )
+            except Exception as e:
+                print(f"Не удалось переслать заявку на диагностику админу: {e}", flush=True)
+        return 
     
     # К. УМНЫЙ АВТООТВЕТЧИК В ЛИЧКЕ (GIGACHAT) + УВЕДОМЛЕНИЕ АДМИНУ
     if is_private and text.strip():
@@ -1072,6 +1112,7 @@ async def handle_menu_callbacks(event: MessageCallback):
     user_id = event.callback.user.user_id
     record_stat(payload, user_id)
     WAITING_SLEEP_FORM.discard(user_id)
+    WAITING_DIAGNOSTICS_FORM.discard(user_id)
     target = {"user_id": user_id} if not chat_id else {"chat_id": chat_id}
     if payload == "back_to_menu":
         await bot.send_message(
@@ -1104,6 +1145,14 @@ async def handle_menu_callbacks(event: MessageCallback):
         await bot.send_message(
             **target,
             text=SLEEP_INTERVAL_TEMPLATE_TEXT,
+            attachments=[get_back_menu_keyboard()],
+            parse_mode="markdown"
+        )
+    elif payload == "service_diagnostics":
+        WAITING_DIAGNOSTICS_FORM.add(user_id)
+        await bot.send_message(
+            **target,
+            text=DIAGNOSTICS_TEMPLATE_TEXT,
             attachments=[get_back_menu_keyboard()],
             parse_mode="markdown"
         )
