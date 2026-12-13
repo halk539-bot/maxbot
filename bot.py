@@ -54,6 +54,7 @@ SERVICES_TEXT = """🛠 **Услуги и комплектующие:**
 ⚙️ **Настройка и ремонт:**
 • Диагностика трекера (удалённо или при отправке) — **300 руб.**
 • Изменение интервала сна — **300 руб.**
+• Чистка платы от влаги и окислов в УЗ-ванне — **1 000 руб.**
 • Замена аккумулятора (АКБ) — **1 500 руб.**
 • Замена SIM-отсека на microSIM (для АДМ50) — **1 500 руб.**
 
@@ -64,6 +65,25 @@ SERVICES_TEXT = """🛠 **Услуги и комплектующие:**
 
 👇 Нажмите кнопку ниже, чтобы заказать услугу или комплектующие:"""
 
+CORROSION_CLEANING_TEXT = """💧 **Трекер «глючит», не выключается или быстро садится? Причина — влага и окислы на плате!**
+
+Даже если трекер упал в воду или отсырел от конденсата, а вы его вовремя высушили — внутри на микросхемах остаются **солевые отложения и окислы**. Они невидимы без разбора, но притягивают влагу из воздуха и создают паразитные замыкания на плате.
+
+**Главные признаки окислов внутри трекера:**
+• **Не выключается** с кнопки или сам перезагружается;
+• **Быстро разряжается** даже с новым аккумулятором;
+• **Нестабильно ловит связь** или «зависает» на одной точке;
+• **Греется** в выключенном состоянии или странно ведёт себя при зарядке.
+
+⚠️ **Важно:** просто просушить трекер на батарее или протереть спиртом недостаточно — соли забиваются под ножки микросхем и продолжают разъедать дорожки.
+
+🛠 **Профессиональная чистка и восстановление платы — 1 000 руб.**
+Мы полностью разбираем прибор и проводим чистку в **ультразвуковой ванне со специальным раствором** для электроники, который безопасно вымывает соли из-под чипов и останавливает коррозию.
+
+Если заметили похожие симптомы — привозите трекер лично (в Абакане) или отправляйте доставкой (СДЭК, Почта России, Ozon, WB).
+
+👇 Нажмите кнопку ниже, чтобы написать мне в личные сообщения и записаться на обслуживание:"""
+
 DIAGNOSTICS_TEMPLATE_TEXT = """🔍 **Заявка на диагностику трекера (300 руб.)**
 
 Напишите ответным сообщением здесь **3 пункта** в свободной форме:
@@ -73,6 +93,25 @@ DIAGNOSTICS_TEMPLATE_TEXT = """🔍 **Заявка на диагностику �
 3️⃣ **Ваш логин** от приложения (личного кабинета).
 
 👇 Просто отправьте эти данные в чат ниже — я сразу передам заявку администратору!"""
+
+# 3.3. ПАРТНЁР: КОННАЯ АМУНИЦИЯ (АБАКАН)
+AMMUNITION_TEXT = """🐴 **Конная Амуниция — Абакан (Республика Хакасия)**
+
+Проверенный магазин снаряжения и товаров для лошадей. **Всё в наличии** (можно приехать, посмотреть и потрогать вживую) + быстрая отправка по всей России:
+
+• **Сёдла** (включая походные/рабочие варианты) и **перемётные сумы**;
+• **Уздечки, недоуздки, корды, камчи/нагайки**;
+• **Нагрудники и подхвостники** (для горной и пересечённой местности);
+• **Подпруги, путлища, стремена и шорная фурнитура** (кольца, пряжки, вертлюги);
+• **Инструменты для расчистки копыт** (копытные ножи, клещи);
+• **Средства ухода и ветпрепараты для табунной аптечки** («Чеми спрей» и др.);
+• **И многое другое...**
+
+📍 **Магазин в Абакане:** ул. Пирятинская, 7а (Рынок МПС)
+🚚 **Доставка:** отправка в любые регионы России
+📞 **Телефон:** `8 923 215-27-76`
+
+👇 Нажмите кнопку ниже, чтобы посмотреть фото товаров и написать в магазин ВКонтакте:"""
 
 # 3.2. АВТОПОИЛКИ ISTOK
 DRINKERS_MENU_TEXT = """🚰 **Автопоилки Istok для лошадей, КРС и МРС**
@@ -315,10 +354,12 @@ SYSTEM_PROMPT = f"""
 {PRICE_TEXT}
 {ORDER_TEXT}
 {SERVICES_TEXT}
+{CORROSION_CLEANING_TEXT}
 {DRINKERS_POPLAVOK_TEXT}
 {DRINKERS_OPEN_TEXT}
 {DRINKERS_INDIVIDUAL_TEXT}
 {DRINKERS_FEATURES_TEXT}
+{AMMUNITION_TEXT}
 {TRACKERS_TEXT}
 {ADM50_TEXT}
 {BOSTON_TEXT}
@@ -433,27 +474,26 @@ def get_shaiba_videos_keyboard():
 def get_menu_keyboard():
     builder = InlineKeyboardBuilder()
     builder.row(
-        CallbackButton(text="❓ Частые вопросы (сначала сюда!)", payload="menu_faq", intent="positive")
-    )
-    builder.row(
-        CallbackButton(text="💰 Стоимость", payload="menu_price"),
-        CallbackButton(text="🛒 Как купить", payload="menu_order")
-    )
-    builder.row(
-        CallbackButton(text="🛠 Услуги и комплектующие", payload="menu_services")
-    )
-    builder.row(
-        CallbackButton(text="🚰 Автопоилки Istok", payload="menu_drinkers", intent="positive")
-    )  
-    builder.row(
-        CallbackButton(text="📡 Сравнение трекеров", payload="menu_trackers")
+        CallbackButton(text="📡 Сравнение трекеров", payload="menu_trackers", intent="positive")
     )
     builder.row(
         CallbackButton(text="🔋 Про ADM50", payload="menu_adm50"),
         CallbackButton(text="📍 Про Boston", payload="menu_boston")
     )
     builder.row(
-        CallbackButton(text="🎬 Видеоинструкции", payload="menu_videos", intent="positive")
+        CallbackButton(text="💰 Стоимость", payload="menu_price"),
+        CallbackButton(text="🛒 Как купить", payload="menu_order")
+    )
+    builder.row(
+        CallbackButton(text="❓ Вопросы", payload="menu_faq"),
+        CallbackButton(text="🎬 Видеоуроки", payload="menu_videos")
+    )
+    builder.row(
+        CallbackButton(text="🛠 Услуги и комплектующие", payload="menu_services")
+    )
+    builder.row(
+        CallbackButton(text="🚰 Автопоилки", payload="menu_drinkers"),
+        CallbackButton(text="🐴 Амуниция", payload="menu_ammunition")
     )
     return builder.as_markup()
 
@@ -541,6 +581,12 @@ def get_services_keyboard():
     builder.row(CallbackButton(text="🔍 Заказать диагностику (300 руб.)", payload="service_diagnostics", intent="positive"))
     builder.row(CallbackButton(text="⏱ Заказать изменение интервала сна", payload="service_sleep_interval", intent="positive"))
     builder.row(LinkButton(text="✍️ Написать в личку по другим услугам", url=ADMIN_URL))
+    builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
+    return builder.as_markup()
+
+def get_ammunition_keyboard():
+    builder = InlineKeyboardBuilder()
+    builder.row(LinkButton(text="🛒 Открыть магазин ВКонтакте", url="https://m.vk.ru/id875144289"))
     builder.row(CallbackButton(text="⬅️ Назад в главное меню", payload="back_to_menu"))
     return builder.as_markup()
 
@@ -649,7 +695,8 @@ def build_stat_report() -> str:
         f"🔋 Про ADM50: **{ev.get('menu_adm50', 0)}** | 📍 Про Boston: **{ev.get('menu_boston', 0)}**\n\n"
         f"**🚰 Автопоилки Istok и услуги:**\n"
         f"🚰 Каталог поилок: **{ev.get('menu_drinkers', 0)}** (❄️ поплавк.: **{ev.get('drinkers_poplavok', 0)}**, 🌊 откр.: **{ev.get('drinkers_open', 0)}**, 🐎 денник/МРС: **{ev.get('drinkers_individual', 0)}**)\n"
-        f"🛠 Услуги и запчасти: **{ev.get('menu_services', 0)}** | ⏱ Заявок на интервал сна: **{ev.get('sleep_form_submitted', 0)}**\n\n"
+        f"🛠 Услуги и запчасти: **{ev.get('menu_services', 0)}** | ⏱ Заявок на интервал сна: **{ev.get('sleep_form_submitted', 0)}**\n"
+        f"🐴 Конная амуниция: **{ev.get('menu_ammunition', 0)}** | 🔍 Диагностика: **{ev.get('diagnostics_form_submitted', 0)}**\n\n"
         f"**❓ Частые вопросы (FAQ):**\n"
         f"📂 Открыли FAQ: **{ev.get('menu_faq', 0)}**\n"
         f"🚀 Первый запуск: **{ev.get('faq_first_start', 0)}** | 📡 Нет связи: **{ev.get('faq_no_signal', 0)}**\n"
@@ -744,8 +791,8 @@ async def handle_messages(event: MessageCreated):
     else:
         is_admin = False
 
-    # Б. МАССОВЫЙ ТЕГ @ALL (только админы)
-    if text_lower.startswith("@all"):
+    # Б. МАССОВЫЙ ТЕГ @ALL (только админы и только в общем чате)
+    if not is_private and (text_lower == "@all" or text_lower.startswith("@all ")):
         if not is_admin:
             await event.message.reply("⛔ Команду @all могут использовать только администраторы чата.")
             return
@@ -856,6 +903,52 @@ async def handle_messages(event: MessageCreated):
         except Exception as e:
             await event.message.reply(f"❌ Ошибка при отправке анонса: {e}")
         return  
+
+    # РАЗОВЫЙ АНОНС КОННОЙ АМУНИЦИИ В ОБЩИЙ ЧАТ (срабатывает на /announce_ammo от админа в личке)
+    if is_private and sender_id == ADMIN_ID and text_lower == "/announce_ammo":
+        ammo_announce_text = (
+            "🐴 **Рекомендуем партнёра: магазин «Конная Амуниция — Абакан»!**\n\n"
+            "В главном меню нашего помощника появился раздел с проверенным магазином конного снаряжения.\n\n"
+            "**Всегда в наличии:**\n"
+            "• Сёдла, перемётные сумы, подпруги, путлища и стремена;\n"
+            "• Уздечки, недоуздки, нагрудники, подхвостники и камчи/нагайки;\n"
+            "• Инструменты для расчистки копыт (ножи, клещи), фурнитура и «Чеми спрей».\n\n"
+            "📍 **Адрес в Абакане:** ул. Пирятинская, 7а (Рынок МПС)\n"
+            "🚚 **Отправка в любые регионы России**\n"
+            "📞 **Телефон:** `8 923 215-27-76`\n\n"
+            "👇 **Нажмите кнопку ниже, откройте в меню раздел «🐴 Конная амуниция» или переходите на страницу магазина ВКонтакте!**"
+        )
+        try:
+            att = [InputMedia(path="ammunition.jpg"), get_dm_redirect_keyboard()] if os.path.exists("ammunition.jpg") else [get_dm_redirect_keyboard()]
+            await bot.send_message(
+                chat_id=GROUP_CHAT_ID,
+                text=ammo_announce_text,
+                attachments=att,
+                parse_mode="markdown"
+            )
+            await event.message.reply("✅ Анонс про магазин конной амуниции опубликован в общем чате!")
+        except Exception as e:
+            await event.message.reply(f"❌ Ошибка при отправке анонса: {e}")
+        return  
+
+    # РАЗОВЫЙ АНОНС ЧИСТКИ ПЛАТ В УЗ-ВАННЕ В ОБЩИЙ ЧАТ (срабатывает на /announce_clean от админа в личке)
+    if is_private and sender_id == ADMIN_ID and text_lower == "/announce_clean":
+        try:
+            att = (
+                [InputMedia(path="corrosion.jpg"), get_dm_redirect_keyboard()]
+                if os.path.exists("corrosion.jpg")
+                else [get_dm_redirect_keyboard()]
+            )
+            await bot.send_message(
+                chat_id=GROUP_CHAT_ID,
+                text=CORROSION_CLEANING_TEXT,
+                attachments=att,
+                parse_mode="markdown"
+            )
+            await event.message.reply("✅ Пост про чистку платы от влаги и окислов опубликован в общем чате!")
+        except Exception as e:
+            await event.message.reply(f"❌ Ошибка при отправке анонса: {e}")
+        return  
     
     # В. ГЛАВНОЕ МЕНЮ
     menu_triggers = ["/start", "/help", "меню", "помощь", "команды", "справка"]
@@ -870,10 +963,10 @@ async def handle_messages(event: MessageCreated):
             await event.message.reply(
                 text="🧭 **Помощник чата «Табун под контролем»**\n\nВыберите нужный раздел ниже:",
                 attachments=[get_menu_keyboard()],
-                format="markdown"
+                parse_mode="markdown"
             )
         return
-
+    
       # Г. ЦЕНЫ
     price_triggers = ["стоимость", "цена", "прайс", "сколько стоит", "почем", "почём"]
     if len(text_lower) < 45 and any(w in text_lower for w in price_triggers):
@@ -905,7 +998,8 @@ async def handle_messages(event: MessageCreated):
     services_triggers = [
         "услуги", "ремонт", "диагностик", "замена акб", "замена батареи", "сим отсек",
         "сим-отсек", "микросим", "microsim", "коробка", "бокс", "ремень",
-        "карман", "пожарный рукав", "рукав", "интервал сна", "период сна", "комплектующие"
+        "карман", "пожарный рукав", "рукав", "интервал сна", "период сна", "комплектующие",
+        "чистк", "ультразвук", "уз ванн", "уз-ванн", "окисл", "влаг", "утопил", "намочил", "коррози"
     ]
     if len(text_lower) < 55 and any(w in text_lower for w in services_triggers):
         if not is_private:
@@ -932,6 +1026,25 @@ async def handle_messages(event: MessageCreated):
         else:
             await event.message.reply(DRINKERS_MENU_TEXT, attachments=[get_drinkers_menu_keyboard()], parse_mode="markdown")
         return
+    
+    # Д3. ПАРТНЁР: КОННАЯ АМУНИЦИЯ
+    ammo_triggers = [
+        "амуници", "аммуници", "уздечк", "седл", "недоузд", "попон", "упряж",
+        "чеми", "черми", "копыт", "клещ", "нагайк", "камч", "фурнитур", "стремен", "подпруг"
+    ]
+    if len(text_lower) < 55 and any(w in text_lower for w in ammo_triggers):
+        record_stat("menu_ammunition", sender_id)
+        if not is_private:
+            sent = await event.message.reply(
+                "🐴 Контакты и каталог магазина **«Конная Амуниция — Абакан»** (с отправкой по РФ) доступны в личке с помощником:",
+                attachments=[get_dm_redirect_keyboard()],
+                parse_mode="markdown"
+            )
+            asyncio.create_task(delete_later(sent, 120))
+        else:
+            att = [InputMedia(path="ammunition.jpg"), get_ammunition_keyboard()] if os.path.exists("ammunition.jpg") else [get_ammunition_keyboard()]
+            await event.message.reply(AMMUNITION_TEXT, attachments=att, parse_mode="markdown")
+        return   
     
     # Е. ПОДРОБНО ПРО ADM50
     adm_triggers = ["адм50", "адм 50", "adm50", "adm 50", "про адм"]
@@ -1128,7 +1241,7 @@ async def handle_bot_started(event: BotStarted):
         user_id=event.user.user_id,
         text="🧭 **Помощник чата «Табун под контролем»**\n\nВыберите нужный раздел ниже:",
         attachments=[get_menu_keyboard()],
-        format="markdown"
+        parse_mode="markdown"
     )
 
 # ОБРАБОТКА НАЖАТИЙ НА КНОПКИ МЕНЮ
@@ -1156,6 +1269,14 @@ async def handle_menu_callbacks(event: MessageCallback):
         await bot.send_message(**target, text=SERVICES_TEXT, attachments=[get_services_keyboard()], parse_mode="markdown")
     elif payload == "menu_drinkers":
         await bot.send_message(**target, text=DRINKERS_MENU_TEXT, attachments=[get_drinkers_menu_keyboard()], parse_mode="markdown")
+    elif payload == "menu_ammunition":
+        att = [InputMedia(path="ammunition.jpg"), get_ammunition_keyboard()] if os.path.exists("ammunition.jpg") else [get_ammunition_keyboard()]
+        await bot.send_message(
+            **target,
+            text=AMMUNITION_TEXT,
+            attachments=att,
+            parse_mode="markdown"
+        )
     elif payload == "drinkers_poplavok":
         att = [InputMedia(path="istok_poplavok.jpg"), get_drinkers_item_keyboard()] if os.path.exists("istok_poplavok.jpg") else [get_drinkers_item_keyboard()]
         await bot.send_message(**target, text=DRINKERS_POPLAVOK_TEXT, attachments=att, parse_mode="markdown")
@@ -1356,6 +1477,7 @@ async def scheduler_task():
     last_sim_month = None
     last_battery_month = None
     last_hosting_day = None
+    last_corrosion_day = None
 
     while True:
         now = datetime.now()
@@ -1395,7 +1517,27 @@ async def scheduler_task():
             except Exception as e:
                 print(f"Ошибка отправки памятки про АКБ: {e}", flush=True)
 
-        # Г. ЛИЧНОЕ НАПОМИНАНИЕ АДМИНУ ОБ ОПЛАТЕ ХОСТИНГА (1-го и 3-го числа в 13:00)
+        # Г. ПАМЯТКА ПРО ОКИСЛЫ И ЧИСТКУ В УЗ-ВАННЕ (раз в 2 недели: по чётным неделям в среду в 12:00)
+        week_num = now.isocalendar()[1]
+        if now.weekday() == 2 and (week_num % 2 == 0) and now.hour == 12 and last_corrosion_day != now.date():
+            try:
+                att = (
+                    [InputMedia(path="corrosion.jpg"), get_dm_redirect_keyboard()]
+                    if os.path.exists("corrosion.jpg")
+                    else [get_dm_redirect_keyboard()]
+                )
+                await bot.send_message(
+                    chat_id=GROUP_CHAT_ID,
+                    text=CORROSION_CLEANING_TEXT,
+                    attachments=att,
+                    parse_mode="markdown"
+                )
+                last_corrosion_day = now.date()
+                print(f"Памятка про чистку платы отправлена в чат ({now.date()}).", flush=True)
+            except Exception as e:
+                print(f"Ошибка отправки памятки про чистку платы: {e}", flush=True)
+
+        # Д. ЛИЧНОЕ НАПОМИНАНИЕ АДМИНУ ОБ ОПЛАТЕ ХОСТИНГА (1-го и 3-го числа в 13:00)
         if now.day in (1, 3) and now.hour == 13 and last_hosting_day != now.date():
             try:
                 hosting_kb = InlineKeyboardBuilder()
