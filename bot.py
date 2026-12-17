@@ -5,7 +5,7 @@ import json
 import asyncio
 from datetime import datetime
 from maxapi import Bot, Dispatcher
-from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback, BotStarted, InputMedia
+from maxapi.types import MessageCreated, UserAdded, LinkButton, CallbackButton, MessageCallback, BotStarted, InputMedia, AttachmentUpload
 from maxapi.utils.inline_keyboard import InlineKeyboardBuilder
 from gigachat import GigaChat
 from gigachat.models import Chat, Messages, MessagesRole
@@ -449,16 +449,15 @@ def get_adm50_videos_keyboard():
     builder = InlineKeyboardBuilder()
     builder.row(LinkButton(text="🔋 Включение/выключение АДМ50", url="https://disk.yandex.ru/i/ybGzk651Yb5Kag"))
     builder.row(LinkButton(text="🔌 Зарядка АДМ50", url="https://disk.yandex.ru/i/yrW36M0FdLvCZw"))
-    builder.row(LinkButton(text="В работе💳 Установка сим-карты", url="https://max.ru"))
+    builder.row(LinkButton(text="💳 Установка сим-карты", url="https://disk.yandex.ru/i/Qf9ItIuPoWzqtA"))
     builder.row(CallbackButton(text="⬅️ Назад к видеоинструкциям", payload="menu_videos"))
     return builder.as_markup()
 
 # Видеоинструкции для Boston
 def get_boston_videos_keyboard():
     builder = InlineKeyboardBuilder()
-    builder.row(LinkButton(text="В работе🔋 Включение/выключение Boston", url="https://max.ru"))
-    builder.row(LinkButton(text="В работе🔌 Зарядка Boston", url="https://max.ru"))
-    builder.row(LinkButton(text="В работе💳 Установка сим-карты", url="https://max.ru"))
+    builder.row(LinkButton(text="🔋 Включение/выключение Boston", url="https://disk.yandex.ru/i/cais_3Hvzootyw"))
+    builder.row(LinkButton(text="🔌 Зарядка Boston", url="https://disk.yandex.ru/i/1-tu_VcgIUvlOQ"))
     builder.row(CallbackButton(text="⬅️ Назад к видеоинструкциям", payload="menu_videos"))
     return builder.as_markup()
 
@@ -601,6 +600,7 @@ dp = Dispatcher()
 
 WAITING_SLEEP_FORM = set()
 WAITING_DIAGNOSTICS_FORM = set()
+PENDING_BROADCAST = {}  # {"text": str, "attachment": optional}
 
 def get_member_name(member) -> str:
     if getattr(member, "first_name", None):
@@ -949,6 +949,135 @@ async def handle_messages(event: MessageCreated):
         except Exception as e:
             await event.message.reply(f"❌ Ошибка при отправке анонса: {e}")
         return  
+
+    # РАЗОВЫЙ АНОНС ПРО РЕКОРДСМЕНА ADM50 (срабатывает на /announce_record от админа в личке)
+    if is_private and sender_id == ADMIN_ID and text_lower == "/announce_record":
+        record_text = (
+            "🏆 **Рекордсмен в строю: первое ТО GPS-трекера за 5+ лет работы!** 🐎📡\n\n"
+            "Сегодня на обслуживании побывал настоящий ветеран — трекер **ADM50**, который отработал в полях более пяти лет без единого ремонта и замены батареи.\n\n"
+            "Честно говоря, результаты вскрытия приятно удивили:\n"
+            "• **Идеальное состояние платы:** внутри всё абсолютно чисто, без единого намёка на влагу или окислы — трекер всё это время жил строго во влагозащитном боксе.\n"
+            "• **Грамотная эксплуатация АКБ:** родной аккумулятор за 5 лет выработал около 80% ресурса. Владелец заряжал прибор только штатным низкотоковым зарядником и не хранил его зимой разряженным в «ноль» — благодаря этому батарея отработала вдвое дольше обычного. Установили свежий усиленный аккумулятор **Easylander 3200 мА·ч** — хватит ещё на долгие годы.\n"
+            "• **Свежая прошивка и стабильный сервер:** обновили ПО с версии 2020 года до самой актуальной (закрыли 6 важных обновлений) и перевели прибор с зарубежного сервера на российский.\n\n"
+            "💡 **Вывод для всех владельцев:** герметичный бокс, комплектная зарядка и правильное межсезонное хранение реально продлевают жизнь трекеру на годы. За 5 лет ветерану потребовалось только освежить батарею, ПО и заменить уплотнительную резинку на защитной коробке.\n\n"
+            "Трекер протестирован и готов к новому сезону! 🚀\n\n"
+            "👇 Записаться на обслуживание, замену АКБ или заказать влагозащитный бокс можно в личных сообщениях с помощником:"
+        )
+        try:
+            att = (
+                [InputMedia(path="record_adm50.jpg"), get_dm_redirect_keyboard()]
+                if os.path.exists("record_adm50.jpg")
+                else [get_dm_redirect_keyboard()]
+            )
+            await bot.send_message(
+                chat_id=GROUP_CHAT_ID,
+                text=record_text,
+                attachments=att,
+                parse_mode="markdown"
+            )
+            await event.message.reply("✅ Пост про трекер-рекордсмен опубликован в общем чате!")
+        except Exception as e:
+            await event.message.reply(f"❌ Ошибка при отправке анонса: {e}")
+        return   
+
+    # РАЗОВЫЙ АНОНС ПРО НОВОГОДНЕЕ ЧУДО СО ЩЕНКОМ (срабатывает на /announce_miracle от админа в личке)
+    if is_private and sender_id == ADMIN_ID and text_lower == "/announce_miracle":
+        miracle_text = (
+            "🎄 **Настоящее новогоднее чудо со счастливым финалом!** 🐶❤️\n\n"
+            "Сегодня всей семьёй переживали за малыша по кличке **Кинг**: этот маленький пёс в самый мороз ушёл от посёлка за **67 километров**! Больше суток о нём не было никаких новостей — в тех местах совсем не было связи, точка на карте замерла, а заряда оставалось совсем немного. Каждая минута ожидания тянулась бесконечно…\n\n"
+            "Но благодаря GPS-трекеру на шлейке надежда оставалась: мы подключились, в ручном режиме отработали с прибором, смогли поймать свежую координату и подсказали точное место на карте. Хозяйка сразу отправилась на поиски — и уже через полчаса прислала это фото! **Кинг услышал знакомый звук машины и сам выбежал навстречу — живой, невредимый и счастливый!** 🐾\n\n"
+            "Как написала сама хозяйка: *«Если бы не трекер, я не знаю, как бы он выжил!»* Ради таких моментов и таких кадров всё и затевалось. Пусть перед Новым годом и ваши питомцы, и табуны всегда будут под надёжным присмотром и вовремя возвращаются домой! 🐎❄️✨"
+        )
+        try:
+            att = [InputMedia(path="miracle_dog.jpg")] if os.path.exists("miracle_dog.jpg") else None
+            await bot.send_message(
+                chat_id=GROUP_CHAT_ID,
+                text=miracle_text,
+                attachments=att,
+                parse_mode="markdown"
+            )
+            await event.message.reply("✅ Пост про новогоднее чудо с Кингом опубликован в общем чате!")
+        except Exception as e:
+            await event.message.reply(f"❌ Ошибка при отправке анонса: {e}")
+        return
+
+    # РАЗОВЫЙ АНОНС ПРО ТРИ ТРЕКЕРА ADM50 (срабатывает на /announce_three от админа в личке)
+    if is_private and sender_id == ADMIN_ID and text_lower == "/announce_three":
+        three_text = (
+            "🐎 **Когда решил взять табун под контроль без полумер: «Первый», «Второй», «Третий» — уже у хозяина!** 📡\n\n"
+            "Сегодня клиент забрал целый комплект надёжных **ADM50** в полном боевом снаряжении: сразу три трекера, с полным комплектом.\n\n"
+            "Что особенно радует в этой истории: человек раньше вообще не пользовался GPS-трекерами, но зашёл в тему максимально основательно. Сразу закрыл вопрос по ключевым лошадям — чтобы не искать табун по полям наугад, а спокойно видеть всю картину на экране телефона. Приборы настроены и промаркированы — остаётся только надеть на лошадей.\n\n"
+            "💡 **И ещё один удачный момент — клиент успел забрать комплект вовремя, по старым ценам до Нового года!**\n"
+            "С нового года прайс на оборудование обновится, поэтому если вы тоже присматривались к трекерам к новому сезону или хотели усилить контроль за табуном — сейчас самое время урвать по текущей стоимости.\n\n"
+            "👇 Посмотреть актуальные цены, сравнить модели или написать мне в личку для заказа можно через помощника по кнопке ниже:"
+        )
+        try:
+            att = (
+                [InputMedia(path="three_adm50.jpg"), get_dm_redirect_keyboard()]
+                if os.path.exists("three_adm50.jpg")
+                else [get_dm_redirect_keyboard()]
+            )
+            await bot.send_message(
+                chat_id=GROUP_CHAT_ID,
+                text=three_text,
+                attachments=att,
+                parse_mode="markdown"
+            )
+            await event.message.reply("✅ Вечерний релиз про три трекера ADM50 опубликован в общем чате!")
+        except Exception as e:
+            await event.message.reply(f"❌ Ошибка при отправке анонса: {e}")
+        return   
+    
+    # РУЧНАЯ РАССЫЛКА ПО БАЗЕ ПОЛЬЗОВАТЕЛЕЙ ИЗ ЛИЧКИ (/send_all Текст)
+    if is_private and sender_id == ADMIN_ID and (text_lower == "/send_all" or text_lower.startswith("/send_all ")):
+        broadcast_text = text[len("/send_all"):].strip()
+        if not broadcast_text:
+            await event.message.reply(
+                "ℹ️ Чтобы сделать рассылку, напишите команду и текст через пробел.\n\n"
+                "**Пример:**\n`/send_all Пришла свежая партия трекеров ADM50! Для заказа нажмите кнопку ниже.`",
+                parse_mode="markdown"
+            )
+            return
+
+        # Проверяем, есть ли прикреплённое фото в вашем сообщении
+        photo_att = None
+        if getattr(event.message.body, "attachments", None):
+            for att in event.message.body.attachments:
+                if str(getattr(att, "type", "")).lower() == "image":
+                    payload_obj = getattr(att, "payload", None)
+                    token = getattr(payload_obj, "token", None) if payload_obj else None
+                    photo_id = getattr(payload_obj, "photo_id", None) if payload_obj else None
+                    if token:
+                        payload_dict = {"token": token}
+                        if photo_id is not None:
+                            payload_dict["photo_id"] = photo_id
+                        photo_att = AttachmentUpload(type="image", payload=payload_dict)
+                    break
+
+        users_count = 0
+        if os.path.exists(STATS_FILE):
+            try:
+                with open(STATS_FILE, "r", encoding="utf-8") as f:
+                    users_count = len(json.load(f).get("users", []))
+            except Exception:
+                pass
+
+        PENDING_BROADCAST[ADMIN_ID] = {
+            "text": broadcast_text,
+            "photo": photo_att
+        }
+
+        confirm_kb = InlineKeyboardBuilder()
+        confirm_kb.row(CallbackButton(text=f"✅ Подтвердить и разослать ({users_count} чел.)", payload="broadcast_confirm", intent="positive"))
+        confirm_kb.row(CallbackButton(text="❌ Отмена", payload="broadcast_cancel"))
+
+        preview_atts = [photo_att, confirm_kb.as_markup()] if photo_att else [confirm_kb.as_markup()]
+        await event.message.reply(
+            text=f"👀 **Предпросмотр рассылки ({users_count} получателей):**\n\n{broadcast_text}",
+            attachments=preview_atts,
+            parse_mode="markdown"
+        )
+        return   
     
     # В. ГЛАВНОЕ МЕНЮ
     menu_triggers = ["/start", "/help", "меню", "помощь", "команды", "справка"]
@@ -1390,7 +1519,58 @@ async def handle_menu_callbacks(event: MessageCallback):
             attachments=[get_faq_back_keyboard()],
             parse_mode="markdown"
         )
+    elif payload == "broadcast_cancel":
+        if user_id == ADMIN_ID:
+            PENDING_BROADCAST.pop(ADMIN_ID, None)
+            await bot.send_message(**target, text="❌ Рассылка отменена.")
+    elif payload == "broadcast_confirm":
+        if user_id != ADMIN_ID:
+            return
+        draft = PENDING_BROADCAST.pop(ADMIN_ID, None)
+        if not draft:
+            await bot.send_message(**target, text="⚠️ Черновик рассылки не найден или уже отправлен.")
+            return
 
+        if not os.path.exists(STATS_FILE):
+            await bot.send_message(**target, text="⚠️ Файл базы пользователей stats.json не найден.")
+            return
+
+        try:
+            with open(STATS_FILE, "r", encoding="utf-8") as f:
+                users = json.load(f).get("users", [])
+        except Exception as e:
+            await bot.send_message(**target, text=f"❌ Ошибка чтения базы: {e}")
+            return
+
+        await bot.send_message(**target, text=f"⏳ Запускаю рассылку для {len(users)} пользователей...")
+
+        sent_ok = 0
+        sent_fail = 0
+        send_atts = [draft["photo"], get_menu_keyboard()] if draft.get("photo") else [get_menu_keyboard()]
+
+        for uid in users:
+            try:
+                await bot.send_message(
+                    user_id=uid,
+                    text=draft["text"],
+                    attachments=send_atts,
+                    parse_mode="markdown"
+                )
+                sent_ok += 1
+                await asyncio.sleep(0.1)
+            except Exception:
+                sent_fail += 1
+
+        await bot.send_message(
+            **target,
+            text=(
+                f"✅ **Рассылка завершена!**\n\n"
+                f"📩 Успешно доставлено: **{sent_ok}**\n"
+                f"🚫 Не доставлено (бот остановлен/заблокирован): **{sent_fail}**"
+            ),
+            parse_mode="markdown"
+        )       
+        
 WINTER_STORAGE_TEXT = """❄️ **Важная памятка: как правильно убрать трекер на зимнее хранение**
 
 Если вы снимаете трекер с лошади и убираете его до весны, соблюдайте 3 простых шага, чтобы аккумулятор не вышел из строя за зиму:
